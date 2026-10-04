@@ -1,0 +1,79 @@
+{
+  "name": "Arbitrage",
+  "type": "object",
+  "properties": {
+    "arbitrage_ref": {
+      "type": "string",
+      "description": "R\u00e9f\u00e9rence (UUID v4)"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "OPCVM_VERS_TITRES",
+        "TITRES_VERS_OPCVM"
+      ],
+      "description": "Sens du transfert de valeur"
+    },
+    "source_entity": {
+      "type": "string",
+      "enum": [
+        "SGI",
+        "SGO"
+      ]
+    },
+    "destination_entity": {
+      "type": "string",
+      "enum": [
+        "SGI",
+        "SGO"
+      ]
+    },
+    "fund_isin": {
+      "type": "string",
+      "description": "ISIN du fonds concern\u00e9 (si applicable)"
+    },
+    "fund_name": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "integer",
+      "description": "Montant arbitr\u00e9 en XOF (entier)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "RECU",
+        "VALIDE_PRE_TRADE",
+        "TRANSMIS",
+        "EXECUTE",
+        "REJETE",
+        "ANNULE"
+      ],
+      "default": "RECU"
+    },
+    "idempotency_key": {
+      "type": "string"
+    },
+    "pin_verified": {
+      "type": "boolean",
+      "default": false
+    },
+    "rejection_reason": {
+      "type": "string"
+    },
+    "conflict_check_passed": {
+      "type": "boolean",
+      "default": true,
+      "description": "Gestion des conflits d'int\u00e9r\u00eats v\u00e9rifi\u00e9e"
+    }
+  },
+  "required": [
+    "arbitrage_ref",
+    "direction",
+    "source_entity",
+    "destination_entity",
+    "amount",
+    "status",
+    "idempotency_key"
+  ]
+}

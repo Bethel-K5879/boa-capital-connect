@@ -1,0 +1,82 @@
+{
+  "name": "Fund",
+  "type": "object",
+  "properties": {
+    "isin": {
+      "type": "string",
+      "description": "Code ISIN fictif (ex. FCP_EXEMPLE_01)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nom commercial du FCP/SICAV"
+    },
+    "legal_entity": {
+      "type": "string",
+      "enum": [
+        "SGO"
+      ],
+      "default": "SGO"
+    },
+    "fund_type": {
+      "type": "string",
+      "enum": [
+        "MONETAIRE",
+        "OBLIGATAIRE",
+        "ACTIONS",
+        "DIVERSIFIE"
+      ]
+    },
+    "vl": {
+      "type": "integer",
+      "description": "Valeur liquidative en XOF (entier)"
+    },
+    "vl_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "srri": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7,
+      "description": "Indicateur de synth\u00e8se de risque 1-7"
+    },
+    "performance_ytd": {
+      "type": "number",
+      "description": "Performance YTD en % (peut \u00eatre n\u00e9gatif)"
+    },
+    "performance_1y": {
+      "type": "number"
+    },
+    "performance_3y": {
+      "type": "number"
+    },
+    "aum": {
+      "type": "integer",
+      "description": "Actifs sous gestion en XOF"
+    },
+    "management_fee": {
+      "type": "number",
+      "description": "Frais de gestion annuels en % [\u00c0 CONFIRMER]"
+    },
+    "subscription_cutoff": {
+      "type": "string",
+      "description": "Heure de cut-off de souscription [\u00c0 CONFIRMER] \u2014 param\u00e8tre configurable"
+    },
+    "settlement_delay_days": {
+      "type": "integer",
+      "default": 2,
+      "description": "D\u00e9lai de r\u00e8glement en jours ouvr\u00e9s \u2014 param\u00e8tre configurable"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "isin",
+    "name",
+    "fund_type",
+    "vl",
+    "srri"
+  ]
+}

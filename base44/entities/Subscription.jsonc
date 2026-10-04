@@ -1,0 +1,82 @@
+{
+  "name": "Subscription",
+  "type": "object",
+  "properties": {
+    "subscription_ref": {
+      "type": "string",
+      "description": "R\u00e9f\u00e9rence (UUID v4)"
+    },
+    "legal_entity": {
+      "type": "string",
+      "enum": [
+        "SGO"
+      ],
+      "default": "SGO"
+    },
+    "fund_id": {
+      "type": "string"
+    },
+    "fund_isin": {
+      "type": "string"
+    },
+    "fund_name": {
+      "type": "string"
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "SOUSCRIPTION",
+        "RACHAT"
+      ]
+    },
+    "amount": {
+      "type": "integer",
+      "description": "Montant en XOF (entier, sans d\u00e9cimale)"
+    },
+    "shares": {
+      "type": "number",
+      "description": "Nombre de parts (montant / VL)"
+    },
+    "vl_applied": {
+      "type": "integer",
+      "description": "VL appliqu\u00e9e \u00e0 l'op\u00e9ration"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "RECU",
+        "VALIDE_PRE_TRADE",
+        "TRANSMIS",
+        "EXECUTE",
+        "REJETE",
+        "ANNULE"
+      ],
+      "default": "RECU"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Cl\u00e9 d'idempotence (UUID v4)"
+    },
+    "pin_verified": {
+      "type": "boolean",
+      "default": false
+    },
+    "rejection_reason": {
+      "type": "string"
+    },
+    "settlement_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de r\u00e8glement calcul\u00e9e (cut-off + d\u00e9lai) [\u00c0 CONFIRMER]"
+    }
+  },
+  "required": [
+    "subscription_ref",
+    "legal_entity",
+    "fund_isin",
+    "operation",
+    "amount",
+    "status",
+    "idempotency_key"
+  ]
+}

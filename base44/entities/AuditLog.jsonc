@@ -1,0 +1,49 @@
+{
+  "name": "AuditLog",
+  "type": "object",
+  "properties": {
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "ORDER",
+        "SUBSCRIPTION",
+        "ARBITRAGE",
+        "CASH_MOVEMENT",
+        "KYC",
+        "AUTH",
+        "PIN"
+      ]
+    },
+    "entity_ref": {
+      "type": "string",
+      "description": "R\u00e9f\u00e9rence de l'entit\u00e9 concern\u00e9e"
+    },
+    "legal_entity": {
+      "type": "string",
+      "enum": [
+        "SGI",
+        "SGO",
+        "TRANSVERSE"
+      ]
+    },
+    "action": {
+      "type": "string",
+      "description": "Action effectu\u00e9e (CREATE, VALIDATE, TRANSMIT, REJECT, CANCEL, EXECUTE)"
+    },
+    "status_from": {
+      "type": "string"
+    },
+    "status_to": {
+      "type": "string"
+    },
+    "details": {
+      "type": "string",
+      "description": "D\u00e9tails horodat\u00e9s (aucune donn\u00e9e sensible)"
+    }
+  },
+  "required": [
+    "entity_type",
+    "entity_ref",
+    "action"
+  ]
+}

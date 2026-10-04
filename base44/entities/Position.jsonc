@@ -1,0 +1,50 @@
+{
+  "name": "Position",
+  "type": "object",
+  "properties": {
+    "instrument_type": {
+      "type": "string",
+      "enum": [
+        "ACTION",
+        "OPCVM"
+      ]
+    },
+    "legal_entity": {
+      "type": "string",
+      "enum": [
+        "SGI",
+        "SGO"
+      ]
+    },
+    "instrument_symbol": {
+      "type": "string",
+      "description": "Symbole action ou ISIN fonds"
+    },
+    "instrument_name": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "number",
+      "description": "Nombre de titres ou de parts"
+    },
+    "average_cost": {
+      "type": "integer",
+      "description": "PRU en XOF (entier)"
+    },
+    "current_price": {
+      "type": "integer",
+      "description": "Cours/VL actuel en XOF"
+    },
+    "valuation": {
+      "type": "integer",
+      "description": "Valorisation actuelle en XOF (quantit\u00e9 \u00d7 cours)"
+    }
+  },
+  "required": [
+    "instrument_type",
+    "legal_entity",
+    "instrument_symbol",
+    "instrument_name",
+    "quantity"
+  ]
+}

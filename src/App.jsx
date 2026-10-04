@@ -6,6 +6,16 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
+import AppLayout from '@/components/AppLayout';
+import Home from '@/pages/Home';
+import Markets from '@/pages/Markets';
+import Account from '@/pages/Account';
+import Funds from '@/pages/Funds';
+import FundDetail from '@/pages/FundDetail';
+import MySubscriptions from '@/pages/MySubscriptions';
+import Arbitrage from '@/pages/Arbitrage';
+import History from '@/pages/History';
+import Profile from '@/pages/Profile';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -34,7 +44,17 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
-      {/* Add your page Route elements here */}
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/markets" element={<Markets />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/funds" element={<Funds />} />
+        <Route path="/funds/:id" element={<FundDetail />} />
+        <Route path="/my-subscriptions" element={<MySubscriptions />} />
+        <Route path="/arbitrage" element={<Arbitrage />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/profile" element={<Profile />} />
+      </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

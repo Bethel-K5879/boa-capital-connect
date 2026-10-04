@@ -1,0 +1,51 @@
+{
+  "name": "Security",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "description": "Code mn\u00e9monique BRVM (ex. fictif)"
+    },
+    "name": {
+      "type": "string",
+      "description": "D\u00e9nomination sociale de l'\u00e9metteur"
+    },
+    "sector": {
+      "type": "string"
+    },
+    "market": {
+      "type": "string",
+      "enum": [
+        "BRVM"
+      ],
+      "default": "BRVM"
+    },
+    "last_price": {
+      "type": "integer",
+      "description": "Dernier cours en XOF (entier, sans d\u00e9cimale)"
+    },
+    "previous_close": {
+      "type": "integer",
+      "description": "Cl\u00f4ture pr\u00e9c\u00e9dente en XOF"
+    },
+    "day_high": {
+      "type": "integer"
+    },
+    "day_low": {
+      "type": "integer"
+    },
+    "volume": {
+      "type": "integer",
+      "description": "Volume \u00e9chang\u00e9 (nombre de titres)"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "symbol",
+    "name",
+    "last_price"
+  ]
+}
