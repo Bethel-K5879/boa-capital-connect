@@ -2,62 +2,38 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Logo BOA Capital — placeholder textuel/SVG.
- * Les logos officiels (PNG fournis) ne sont pas encore intégrés en assets.
- * Ce composant affiche une représentation conforme à la charte observable :
- * symbole carré (anthracite, "T" blanc, quadrants verts) + nom entité bleu + ligne BMCE GROUP.
+ * Logo BOA Capital — logos officiels (PNG fournis).
+ * Trois variantes correspondant aux entités du groupe :
+ *   - "securities"       → BOA CAPITAL SECURITIES (SGI / M1)
+ *   - "asset_management" → BOA CAPITAL ASSET MANAGEMENT (SGO / M2)
+ *   - "connect"          → BOA CAPITAL BMCE GROUP (plateforme unifiée)
  *
- * [À CONFIRMER] : remplacer par les assets SVG officiels dès qu'ils sont fournis.
- *
- * variant: "securities" | "asset_management" | "connect"
  * size: "sm" | "md" | "lg"
- * theme: "light" (fond clair requis — les logos officiels sont illisibles sur fond sombre)
+ * Les logos officiels sont conçus pour fond clair (texte bleu foncé sur blanc).
  */
-export default function Logo({ variant = "connect", size = "md", className }) {
-  const sizes = {
-    sm: { box: 28, title: "text-xs", sub: "text-[8px]", name: "BOA Capital" },
-    md: { box: 36, title: "text-sm", sub: "text-[9px]", name: "BOA Capital" },
-    lg: { box: 52, title: "text-xl", sub: "text-[10px]", name: "BOA Capital" },
-  };
-  const s = sizes[size];
+const LOGOS = {
+  securities: "https://media.base44.com/images/public/6ac1a98f95f144bb463e60f0/4dba32c44_image.png",
+  asset_management: "https://media.base44.com/images/public/6ac1a98f95f144bb463e60f0/1c416c34a_image.png",
+  connect: "https://media.base44.com/images/public/6ac1a98f95f144bb463e60f0/ab7ccd3f6_image.png",
+};
 
-  const entityName = {
-    securities: "Securities",
-    asset_management: "Asset Management",
-    connect: "Connect",
-  }[variant];
+const LABELS = {
+  securities: "BOA Capital Securities — BMCE GROUP",
+  asset_management: "BOA Capital Asset Management — BMCE GROUP",
+  connect: "BOA Capital — BMCE GROUP",
+};
+
+export default function Logo({ variant = "connect", size = "md", className }) {
+  const heights = { sm: 26, md: 34, lg: 48 };
+  const h = heights[size] || 34;
 
   return (
-    <div className={cn("flex items-center gap-2.5", className)} role="img"
-      aria-label={`BOA Capital ${entityName} — BMCE GROUP`}>
-      {/* Symbole carré — anthracite, "T" blanc, quadrants verts */}
-      <div
-        className="relative shrink-0 rounded-[4px] flex items-center justify-center"
-        style={{
-          width: s.box,
-          height: s.box,
-          background: '#2A2523',
-        }}
-      >
-        {/* Quadrants verts */}
-        <span className="absolute top-0 left-0 w-1/2 h-1/2 border-t-[2px] border-l-[2px] rounded-tl-[4px]" style={{ borderColor: '#448E51' }} />
-        <span className="absolute top-0 right-0 w-1/2 h-1/2 border-t-[2px] border-r-[2px] rounded-tr-[4px]" style={{ borderColor: '#448E51' }} />
-        <span className="absolute bottom-0 left-0 w-1/2 h-1/2 border-b-[2px] border-l-[2px] rounded-bl-[4px]" style={{ borderColor: '#448E51' }} />
-        <span className="absolute bottom-0 right-0 w-1/2 h-1/2 border-b-[2px] border-r-[2px] rounded-br-[4px]" style={{ borderColor: '#448E51' }} />
-        <span className="relative font-bold text-white" style={{ fontSize: s.box * 0.5 }}>T</span>
-      </div>
-      {/* Nom + BMCE GROUP */}
-      <div className="flex flex-col leading-none">
-        <span className={cn("font-bold text-brand-blue", s.title)} style={{ letterSpacing: '-0.01em' }}>
-          {s.name} <span className="font-normal">{entityName}</span>
-        </span>
-        <span className={cn("text-muted-foreground flex items-center gap-1", s.sub)}>
-          <span className="inline-block w-2 h-2 rounded-full border border-muted-foreground/40 relative">
-            <span className="absolute inset-[1px] rounded-full" style={{ background: 'linear-gradient(135deg, #448E51 50%, transparent 50%)' }} />
-          </span>
-          BMCE GROUP
-        </span>
-      </div>
-    </div>
+    <img
+      src={LOGOS[variant] || LOGOS.connect}
+      alt={LABELS[variant] || LABELS.connect}
+      className={cn("object-contain select-none", className)}
+      style={{ height: h, width: 'auto' }}
+      draggable={false}
+    />
   );
 }

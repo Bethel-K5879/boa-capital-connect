@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import EntityBadge from '@/components/brand/EntityBadge';
+import Logo from '@/components/brand/Logo';
 import PinModal from '@/components/PinModal';
 import StatusBadge from '@/components/brand/StatusBadge';
 import { Search, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
@@ -60,7 +61,10 @@ export default function Markets() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand-blue">Marchés BRVM</h1>
+          <div className="flex items-center gap-3">
+            <Logo variant="securities" size="sm" />
+            <h1 className="text-2xl font-bold text-brand-blue">Marchés BRVM</h1>
+          </div>
           <p className="text-sm text-muted-foreground mt-1">
             Cotations [MODE: différé par défaut — licence de diffusion À CONFIRMER] · Devise XOF
           </p>

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import EntityBadge from '@/components/brand/EntityBadge';
+import Logo from '@/components/brand/Logo';
 import SrriBadge from '@/components/brand/SrriBadge';
 import { Search, Landmark, TrendingUp, ChevronRight, Filter } from 'lucide-react';
 
@@ -62,7 +63,10 @@ export default function Funds() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand-blue">Catalogue OPCVM</h1>
+          <div className="flex items-center gap-3">
+            <Logo variant="asset_management" size="sm" />
+            <h1 className="text-2xl font-bold text-brand-blue">Catalogue OPCVM</h1>
+          </div>
           <p className="text-sm text-muted-foreground mt-1">FCP & SICAV — Valeurs liquidatives, performances, profil de risque (SRRI)</p>
         </div>
         <EntityBadge entity="SGO" />

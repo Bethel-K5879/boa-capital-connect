@@ -48,6 +48,8 @@ module.exports = {
   				blue: 'hsl(var(--brand-blue))',
   				'blue-deep': 'hsl(var(--brand-blue-deep))',
   				'blue-soft': 'hsl(var(--brand-blue-soft))',
+  				green: 'hsl(var(--brand-green))',
+  				'green-soft': 'hsl(var(--brand-green-soft))',
   			},
   			orange: {
   				DEFAULT: 'hsl(var(--accent-orange))',

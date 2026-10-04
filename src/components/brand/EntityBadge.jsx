@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 export default function EntityBadge({ entity, className }) {
   const cfg = {
     SGI: { label: "Securities", sub: "SGI", className: "bg-brand-blue-soft text-brand-blue border-brand-blue/20" },
-    SGO: { label: "Asset Management", sub: "SGO", className: "bg-orange-soft text-accent border-accent/20" },
+    SGO: { label: "Asset Management", sub: "SGO", className: "bg-brand-green-soft text-brand-green border-brand-green/20" },
     TRANSVERSE: { label: "Transverse", sub: "M3", className: "bg-muted text-muted-foreground border-border" },
   }[entity] || { label: entity, sub: "", className: "bg-muted text-muted-foreground border-border" };
 
