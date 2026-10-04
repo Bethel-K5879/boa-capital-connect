@@ -19,14 +19,14 @@ const navGroups = [
   {
     label: "M1 — Securities (SGI)",
     items: [
-      { to: "/markets", label: "Marchés BRVM", icon: TrendingUp, entity: "SGI" },
+      { to: "/markets", label: "SGI", icon: TrendingUp, entity: "SGI" },
       { to: "/account", label: "Comptes & Espèces", icon: Wallet, entity: "SGI" },
     ],
   },
   {
     label: "M2 — Asset Management (SGO)",
     items: [
-      { to: "/funds", label: "Catalogue OPCVM", icon: Landmark, entity: "SGO" },
+      { to: "/funds", label: "SGO", icon: Landmark, entity: "SGO" },
       { to: "/my-subscriptions", label: "Mes souscriptions", icon: FileClock, entity: "SGO" },
     ],
   },

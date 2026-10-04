@@ -63,7 +63,7 @@ export default function Markets() {
         <div>
           <div className="flex items-center gap-3">
             <Logo variant="securities" size="sm" />
-            <h1 className="text-2xl font-bold text-brand-blue">Marchés BRVM</h1>
+            <h1 className="text-2xl font-bold text-brand-blue">SGI</h1>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             Cotations [MODE: différé par défaut — licence de diffusion À CONFIRMER] · Devise XOF

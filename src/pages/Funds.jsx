@@ -74,7 +74,7 @@ export default function Funds() {
         <div>
           <div className="flex items-center gap-3">
             <Logo variant="asset_management" size="sm" />
-            <h1 className="text-2xl font-bold text-brand-blue">Catalogue OPCVM</h1>
+            <h1 className="text-2xl font-bold text-brand-blue">SGO</h1>
           </div>
           <p className="text-sm text-muted-foreground mt-1">FCP & SICAV — Valeurs liquidatives, performances, profil de risque (SRRI)</p>
         </div>
