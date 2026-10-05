@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 import { base44 } from '@/api/base44Client';
 import Logo from '@/components/brand/Logo';
 import EntityBadge from '@/components/brand/EntityBadge';
+import MobileHeader from '@/components/MobileHeader';
+import BottomNav from '@/components/BottomNav';
 import {
   LayoutDashboard, TrendingUp, Wallet, Landmark, ArrowLeftRight,
   FileClock, UserCog, Menu, X, ChevronRight, Bell, LogOut
@@ -71,7 +73,7 @@ export default function AppLayout() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto scrollbar-thin px-3 py-4 space-y-5">
+      <nav className="flex-1 overflow-y-auto scrollbar-thin px-3 py-4 space-y-5 select-none">
         {navGroups.map((group) => (
           <div key={group.label}>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 px-2 mb-1.5">
@@ -133,8 +135,11 @@ export default function AppLayout() {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Header */}
-        <header className="h-16 border-b border-border bg-card/80 backdrop-blur-sm flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
+        {/* Mobile top header (back button + page title) */}
+        <MobileHeader />
+
+        {/* Desktop header */}
+        <header className="hidden lg:flex h-16 border-b border-border bg-card/80 backdrop-blur-sm items-center justify-between px-4 lg:px-6 sticky top-0 z-30 select-none">
           <div className="flex items-center gap-3">
             <button
               className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-muted"
@@ -169,10 +174,13 @@ export default function AppLayout() {
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 animate-fade-in">
+          <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 pb-24 lg:pb-6 animate-fade-in">
             <Outlet />
           </div>
         </main>
+
+        {/* Mobile bottom navigation */}
+        <BottomNav />
       </div>
     </div>
   );

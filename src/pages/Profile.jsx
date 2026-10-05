@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import StatusBadge from '@/components/brand/StatusBadge';
+import AccountDeletion from '@/components/AccountDeletion';
 import { ShieldCheck, Lock, Smartphone, FileCheck, Fingerprint, KeyRound, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export default function Profile() {
@@ -83,6 +84,9 @@ export default function Profile() {
           <ComplianceRow icon={Smartphone} text="Mentions légales et d'agrément AMF-UMOA" verified={false} note="[À CONFIRMER — fournies par la conformité]" />
         </CardContent>
       </Card>
+
+      {/* Account deletion */}
+      <AccountDeletion />
 
       {showKyc && <KycModal portfolio={portfolio} onClose={() => setShowKyc(false)} onDone={() => { refresh(); setShowKyc(false); }} />}
       {showPin && <PinSetupModal onClose={() => setShowPin(false)} onDone={() => { refresh(); setShowPin(false); }} />}
