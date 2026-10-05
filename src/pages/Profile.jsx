@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import StatusBadge from '@/components/brand/StatusBadge';
 import AccountDeletion from '@/components/AccountDeletion';
@@ -163,10 +164,21 @@ function KycModal({ portfolio, onClose, onDone }) {
           </div>
           <div>
             <Label className="text-xs">Pays de résidence (UMOA)</Label>
-            <select value={country} onChange={(e) => setCountry(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg border border-input bg-card text-sm">
-              <option>Côte d'Ivoire</option><option>Sénégal</option><option>Mali</option><option>Burkina Faso</option>
-              <option>Niger</option><option>Togo</option><option>Bénin</option><option>Guinée-Bissau</option>
-            </select>
+            <Select value={country} onValueChange={setCountry}>
+              <SelectTrigger className="w-full mt-1">
+                <SelectValue placeholder="Sélectionner un pays" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Côte d'Ivoire">Côte d'Ivoire</SelectItem>
+                <SelectItem value="Sénégal">Sénégal</SelectItem>
+                <SelectItem value="Mali">Mali</SelectItem>
+                <SelectItem value="Burkina Faso">Burkina Faso</SelectItem>
+                <SelectItem value="Niger">Niger</SelectItem>
+                <SelectItem value="Togo">Togo</SelectItem>
+                <SelectItem value="Bénin">Bénin</SelectItem>
+                <SelectItem value="Guinée-Bissau">Guinée-Bissau</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
             📋 Les documents justificatifs (CNI, justificatif de domicile) seront demandés dans le flux complet.

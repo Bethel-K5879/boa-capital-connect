@@ -26,8 +26,7 @@ export default function MobileHeader() {
 
   return (
     <header
-      className="lg:hidden sticky top-0 z-30 bg-card/95 backdrop-blur-sm border-b border-border select-none"
-      style={{ paddingTop: "env(safe-area-inset-top)" }}
+      className="md:hidden safe-area-top sticky top-0 z-30 bg-card/95 backdrop-blur-sm border-b border-border select-none"
     >
       <div className="h-14 flex items-center justify-between px-3">
         <div className="flex items-center gap-1 min-w-0">

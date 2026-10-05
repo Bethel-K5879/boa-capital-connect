@@ -95,9 +95,19 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    overscroll-behavior: none;
+  }
+
   body {
     @apply bg-background text-foreground font-body antialiased;
     overscroll-behavior: none;
+  }
+
+  /* Prevent text selection on interactive controls inside WebView */
+  button, a, [role="tab"], nav, header {
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   h1, h2, h3, h4, h5 {
@@ -106,6 +116,12 @@
 }
 
 @layer utilities {
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
   .brand-gradient {
     background: linear-gradient(135deg, hsl(var(--brand-blue)) 0%, hsl(var(--brand-blue-deep)) 100%);
   }

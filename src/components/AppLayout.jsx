@@ -139,7 +139,7 @@ export default function AppLayout() {
         <MobileHeader />
 
         {/* Desktop header */}
-        <header className="hidden lg:flex h-16 border-b border-border bg-card/80 backdrop-blur-sm items-center justify-between px-4 lg:px-6 sticky top-0 z-30 select-none">
+        <header className="hidden md:flex h-16 border-b border-border bg-card/80 backdrop-blur-sm items-center justify-between px-4 lg:px-6 sticky top-0 z-30 select-none">
           <div className="flex items-center gap-3">
             <button
               className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-muted"
@@ -174,7 +174,7 @@ export default function AppLayout() {
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 pb-24 lg:pb-6 animate-fade-in">
+          <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 pb-24 md:pb-6 animate-fade-in">
             <Outlet />
           </div>
         </main>

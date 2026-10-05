@@ -14,8 +14,7 @@ export default function BottomNav() {
   const location = useLocation();
   return (
     <nav
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-sm border-t border-border select-none"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      className="md:hidden safe-area-bottom fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-sm border-t border-border select-none"
     >
       <div className="flex items-stretch justify-around h-14">
         {TABS.map((t) => {
