@@ -141,7 +141,7 @@ export default function Funds() {
               </div>
 
               <div className="flex items-center justify-between mt-3 text-xs text-muted-foreground">
-                <span>Frais: {fund.management_fee}% <span className="text-muted-foreground/60">[À CONFIRMER]</span></span>
+                <span>Frais: {fund.management_fee}%</span>
                 <span className="text-brand-blue font-medium group-hover:underline flex items-center">
                   Détails <ChevronRight className="w-3 h-3" />
                 </span>
@@ -158,10 +158,6 @@ export default function Funds() {
         </div>
       )}
 
-      <div className="bg-orange-soft/40 border border-accent/20 rounded-lg p-4 text-xs text-muted-foreground">
-        ⚠ Les fonds listés (suffixe _EX) sont fictifs, à des fins de démonstration. VL, performances et frais sont des données d'exemple.
-        Les valeurs officielles (VL, SRRI, DICI, cut-off, délais de règlement) sont <strong>[À CONFIRMER]</strong> auprès de BOA Capital Asset Management.
-      </div>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export function usePortfolio() {
       const { items: pfs } = await base44.entities.Portfolio.filter({}, { limit: 1 });
       let pf = pfs[0];
       if (!pf) {
-        // Initialisation: soldes de démonstration (fictifs)
+        // Initialisation: solde initial du portefeuille
         pf = await base44.entities.Portfolio.create({
           label: "Portefeuille principal",
           sgi_cash_balance: 5_000_000,

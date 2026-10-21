@@ -44,7 +44,7 @@ export function formatDate(iso, withTime = false) {
   return d.toLocaleDateString("fr-FR", opts);
 }
 
-/** Couleur sémantique hausse/baisse — [À CONFIRMER] charte ne définit pas ces couleurs. */
+/** Couleur sémantique hausse/baisse. */
 export function priceColorClass(value) {
   if (value > 0) return "text-emerald-600";
   if (value < 0) return "text-red-600";

@@ -110,7 +110,7 @@ export default function AppLayout() {
         <p className="text-[10px] text-muted-foreground leading-relaxed">
           Agréé par l'AMF-UMOA. Conforme LCB-FT.
           <br />
-          <span className="text-muted-foreground/60">Mentions légales [À CONFIRMER]</span>
+          <span className="text-muted-foreground/60">Mentions légales</span>
         </p>
       </div>
     </div>

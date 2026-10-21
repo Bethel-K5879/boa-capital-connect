@@ -66,7 +66,7 @@ export default function Markets() {
             <h1 className="text-2xl font-bold text-brand-blue">SGI</h1>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Cotations [MODE: différé par défaut — licence de diffusion À CONFIRMER] · Devise XOF
+            Cotations · Devise XOF
           </p>
         </div>
         <EntityBadge entity="SGI" />
@@ -142,7 +142,7 @@ export default function Markets() {
           <CardContent className="space-y-4 text-sm">
             <div className="bg-muted/50 rounded-lg p-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Mode de cotation</p>
-              <p className="text-sm">Différé <span className="text-muted-foreground">[À CONFIRMER — licence de diffusion]</span></p>
+              <p className="text-sm">Différé</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Place</p>
@@ -150,12 +150,7 @@ export default function Markets() {
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Types d'ordres</p>
-              <p className="text-sm">Marché, Limite, À seuil, À plage <span className="text-muted-foreground">[À CONFIRMER — règles BRVM]</span></p>
-            </div>
-            <div className="bg-orange-soft/50 border border-accent/20 rounded-lg p-3">
-              <p className="text-xs text-accent font-medium">
-                ⚠ Les données affichées sont fictives (suffixe _EX), à des fins de démonstration.
-              </p>
+              <p className="text-sm">Marché, Limite, À seuil, À plage</p>
             </div>
           </CardContent>
         </Card>

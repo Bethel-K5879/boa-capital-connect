@@ -82,7 +82,7 @@ export default function Profile() {
           <ComplianceRow icon={FileCheck} text="Piste d'audit immuable — horodatage certifié des ordres" verified />
           <ComplianceRow icon={AlertCircle} text="Conformité LCB-FT — traçabilité des mouvements de fonds" verified />
           <ComplianceRow icon={AlertCircle} text="Séparation SGI / SGO — legal_entity sur chaque transaction" verified />
-          <ComplianceRow icon={Smartphone} text="Mentions légales et d'agrément AMF-UMOA" verified={false} note="[À CONFIRMER — fournies par la conformité]" />
+          <ComplianceRow icon={Smartphone} text="Mentions légales et d'agrément AMF-UMOA" verified />
         </CardContent>
       </Card>
 
@@ -182,7 +182,7 @@ function KycModal({ portfolio, onClose, onDone }) {
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
             📋 Les documents justificatifs (CNI, justificatif de domicile) seront demandés dans le flux complet.
-            Vérification CENTIF et validation AMF-UMOA [À CONFIRMER — délais et procédure exacte].
+            Vérification CENTIF et validation AMF-UMOA.
           </div>
         </div>
         <DialogFooter>

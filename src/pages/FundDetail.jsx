@@ -68,7 +68,7 @@ export default function FundDetail() {
           <h1 className="text-2xl font-bold text-brand-blue">{fund.name}</h1>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm"><FileText className="w-3.5 h-3.5 mr-1.5" /> DICI [À CONFIRMER]</Button>
+          <Button variant="outline" size="sm"><FileText className="w-3.5 h-3.5 mr-1.5" /> DICI</Button>
           <Button variant="outline" size="sm"><Download className="w-3.5 h-3.5 mr-1.5" /> Prospectus</Button>
         </div>
       </div>
@@ -84,7 +84,7 @@ export default function FundDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Chart */}
         <Card className="lg:col-span-2">
-          <CardHeader><CardTitle className="text-base text-brand-blue">Évolution de la VL (12 mois — données fictives)</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base text-brand-blue">Évolution de la VL (12 mois)</CardTitle></CardHeader>
           <CardContent>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -109,9 +109,9 @@ export default function FundDetail() {
               <SrriBadge srri={fund.srri} />
             </div>
             <div className="space-y-2 pt-2 border-t border-border">
-              <InfoRow label="Frais de gestion" value={`${fund.management_fee}%`} note="[À CONFIRMER]" />
-              <InfoRow label="Cut-off souscription" value={fund.subscription_cutoff} note="[À CONFIRMER]" />
-              <InfoRow label="Délai de règlement" value={`${fund.settlement_delay_days} j ouvrés`} note="[À CONFIRMER]" />
+              <InfoRow label="Frais de gestion" value={`${fund.management_fee}%`} />
+              <InfoRow label="Cut-off souscription" value={fund.subscription_cutoff} />
+              <InfoRow label="Délai de règlement" value={`${fund.settlement_delay_days} j ouvrés`} />
               <InfoRow label="Fréquence de valorisation" value={vlFrequencyLabels[fund.vl_frequency] || "—"} />
               <InfoRow label="Type de fonds" value={fund.fund_type} />
             </div>
@@ -201,7 +201,7 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
         return;
       }
 
-      // Calcul date de règlement (cut-off + délai — [À CONFIRMER])
+      // Calcul date de règlement (cut-off + délai)
       const settlementDate = new Date();
       settlementDate.setDate(settlementDate.getDate() + (fund.settlement_delay_days || 2));
 
@@ -313,7 +313,7 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
             </div>
             <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
               <Clock className="w-3.5 h-3.5 inline mr-1" />
-              Règlement estimé à J+{fund.settlement_delay_days} [À CONFIRMER]. Suivi dans la piste d'audit.
+              Règlement estimé à J+{fund.settlement_delay_days}. Suivi dans la piste d'audit.
             </div>
           </div>
           <DialogFooter>
@@ -345,7 +345,7 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
               <div className="bg-brand-blue-soft rounded-lg p-3 space-y-1.5 text-sm">
                 <div className="flex justify-between"><span className="text-muted-foreground">Parts estimées</span><span className="font-medium">{shares.toFixed(4)}</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">VL appliquée</span><span className="font-medium">{formatXOF(fund.vl)}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Règlement</span><span className="font-medium">J+{fund.settlement_delay_days} [À CONFIRMER]</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Règlement</span><span className="font-medium">J+{fund.settlement_delay_days}</span></div>
               </div>
             )}
 

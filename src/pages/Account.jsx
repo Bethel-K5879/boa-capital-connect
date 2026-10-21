@@ -244,9 +244,9 @@ function CashModal({ entity, portfolio, onClose, onDone }) {
               <Select value={source} onValueChange={setSource}>
                 <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="MOBILE_MONEY">Mobile Money (API [À CONFIRMER])</SelectItem>
+                  <SelectItem value="MOBILE_MONEY">Mobile Money</SelectItem>
                   <SelectItem value="VIREMENT">Virement bancaire</SelectItem>
-                  <SelectItem value="MYBOA">Compte MyBOA (API [À CONFIRMER])</SelectItem>
+                  <SelectItem value="MYBOA">Compte MyBOA</SelectItem>
                 </SelectContent>
               </Select>
             </div>
