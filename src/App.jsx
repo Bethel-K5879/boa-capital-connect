@@ -17,6 +17,7 @@ import MySubscriptions from '@/pages/MySubscriptions';
 import Arbitrage from '@/pages/Arbitrage';
 import History from '@/pages/History';
 import Profile from '@/pages/Profile';
+import Presentation from '@/pages/Presentation';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -46,7 +47,8 @@ const AuthenticatedApp = () => {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Presentation />} />
+        <Route path="/dashboard" element={<Home />} />
         <Route path="/markets" element={<Markets />} />
         <Route path="/account" element={<Account />} />
         <Route path="/funds" element={<Funds />} />
