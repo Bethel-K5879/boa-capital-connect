@@ -16,6 +16,12 @@ import PinModal from '@/components/PinModal';
 import { ArrowLeft, TrendingUp, FileText, Clock, ShieldCheck, Download } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 
+const vlFrequencyLabels = {
+  QUOTIDIENNE: "Quotidienne",
+  HEBDOMADAIRE: "Hebdomadaire",
+  MENSUELLE: "Mensuelle",
+};
+
 export default function FundDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -106,6 +112,7 @@ export default function FundDetail() {
               <InfoRow label="Frais de gestion" value={`${fund.management_fee}%`} note="[À CONFIRMER]" />
               <InfoRow label="Cut-off souscription" value={fund.subscription_cutoff} note="[À CONFIRMER]" />
               <InfoRow label="Délai de règlement" value={`${fund.settlement_delay_days} j ouvrés`} note="[À CONFIRMER]" />
+              <InfoRow label="Fréquence de valorisation" value={vlFrequencyLabels[fund.vl_frequency] || "—"} />
               <InfoRow label="Type de fonds" value={fund.fund_type} />
             </div>
           </CardContent>

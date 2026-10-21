@@ -4,7 +4,7 @@
   "properties": {
     "isin": {
       "type": "string",
-      "description": "Code ISIN fictif (ex. FCP_EXEMPLE_01)"
+      "description": "Code ISIN (ex. FCP_EXEMPLE_01)"
     },
     "name": {
       "type": "string",
@@ -33,6 +33,15 @@
     "vl_date": {
       "type": "string",
       "format": "date"
+    },
+    "vl_frequency": {
+      "type": "string",
+      "enum": [
+        "QUOTIDIENNE",
+        "HEBDOMADAIRE",
+        "MENSUELLE"
+      ],
+      "description": "Fr\u00e9quence de calcul de la valeur liquidative"
     },
     "srri": {
       "type": "integer",

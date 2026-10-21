@@ -18,6 +18,12 @@ const fundTypeLabels = {
   DIVERSIFIE: "Diversifié",
 };
 
+const vlFrequencyLabels = {
+  QUOTIDIENNE: "Quotidienne",
+  HEBDOMADAIRE: "Hebdomadaire",
+  MENSUELLE: "Mensuelle",
+};
+
 export default function Funds() {
   const navigate = useNavigate();
   const [funds, setFunds] = useState([]);
@@ -116,7 +122,9 @@ export default function Funds() {
 
               <div className="flex items-end justify-between mb-3">
                 <div>
-                  <p className="text-xs text-muted-foreground">VL ({formatDate(fund.vl_date)})</p>
+                  <p className="text-xs text-muted-foreground">
+                    VL ({formatDate(fund.vl_date)}){fund.vl_frequency ? ` · ${vlFrequencyLabels[fund.vl_frequency] || fund.vl_frequency}` : ""}
+                  </p>
                   <p className="text-lg font-bold text-brand-blue">{formatXOF(fund.vl)}</p>
                 </div>
                 <div className="text-right">
