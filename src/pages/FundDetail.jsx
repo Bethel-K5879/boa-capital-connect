@@ -22,6 +22,11 @@ const vlFrequencyLabels = {
   MENSUELLE: "Mensuelle",
 };
 
+const shareClassLabels = {
+  CAPITALISATION: "Capitalisation",
+  DISTRIBUTION: "Distribution",
+};
+
 export default function FundDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -109,12 +114,26 @@ export default function FundDetail() {
               <SrriBadge srri={fund.srri} />
             </div>
             <div className="space-y-2 pt-2 border-t border-border">
-              <InfoRow label="Frais de gestion" value={`${fund.management_fee}%`} />
+              <InfoRow label="Frais courants" value={`${fund.management_fee}%`} />
+              {fund.share_class && (
+                <>
+                  <InfoRow label="Frais d'entrée" value={`${fund.entry_fee}% TTC max.`} />
+                  <InfoRow label="Frais de sortie" value={`${fund.exit_fee}%`} />
+                  <InfoRow label="Commission de performance" value={fund.performance_fee == null ? "Non précisée" : `${fund.performance_fee}%`} />
+                  <InfoRow label="Horizon de placement" value={`${fund.horizon_years} ans`} />
+                  <InfoRow label="Type de parts" value={shareClassLabels[fund.share_class]} />
+                </>
+              )}
               <InfoRow label="Cut-off souscription" value={fund.subscription_cutoff} />
               <InfoRow label="Délai de règlement" value={`${fund.settlement_delay_days} j ouvrés`} />
               <InfoRow label="Fréquence de valorisation" value={vlFrequencyLabels[fund.vl_frequency] || "—"} />
               <InfoRow label="Type de fonds" value={fund.fund_type} />
             </div>
+            {fund.share_class && (
+              <p className="text-[11px] text-muted-foreground/80 pt-2 border-t border-border">
+                Frais courants issus des DICI publiés (données 2021/2022) — à vérifier dans le DICI officiel.
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>
