@@ -8,15 +8,14 @@ import MobileHeader from '@/components/MobileHeader';
 import BottomNav from '@/components/BottomNav';
 import {
   LayoutDashboard, TrendingUp, Wallet, Landmark, ArrowLeftRight,
-  FileClock, UserCog, Menu, X, ChevronRight, Bell, LogOut, Sparkles
+  FileClock, UserCog, Menu, X, ChevronRight, Bell, LogOut
 } from 'lucide-react';
 
 const navGroups = [
   {
     label: "Vue d'ensemble",
     items: [
-      { to: "/", label: "Présentation", icon: Sparkles, entity: "TRANSVERSE" },
-      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, entity: "TRANSVERSE" },
+      { to: "/", label: "Dashboard", icon: LayoutDashboard, entity: "TRANSVERSE" },
     ],
   },
   {

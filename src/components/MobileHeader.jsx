@@ -3,8 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
 const ROOT_TITLES = {
-  "/": "Présentation",
-  "/dashboard": "Tableau de bord",
+  "/": "Tableau de bord",
   "/markets": "SGI",
   "/funds": "SGO",
   "/account": "Comptes & Espèces",

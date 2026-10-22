@@ -1,11 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, TrendingUp, Landmark, UserCog, Sparkles } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, Landmark, UserCog } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const TABS = [
-  { to: "/", label: "Accueil", icon: Sparkles },
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/", label: "Accueil", icon: LayoutDashboard },
   { to: "/markets", label: "SGI", icon: TrendingUp },
   { to: "/funds", label: "SGO", icon: Landmark },
   { to: "/profile", label: "Profil", icon: UserCog },
