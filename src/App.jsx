@@ -16,6 +16,7 @@ import FundDetail from '@/pages/FundDetail';
 import MySubscriptions from '@/pages/MySubscriptions';
 import Arbitrage from '@/pages/Arbitrage';
 import History from '@/pages/History';
+import Transactions from '@/pages/Transactions';
 import Profile from '@/pages/Profile';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
@@ -60,6 +61,7 @@ const AuthenticatedApp = () => {
           <Route path="/my-subscriptions" element={<MySubscriptions />} />
           <Route path="/arbitrage" element={<Arbitrage />} />
           <Route path="/history" element={<History />} />
+          <Route path="/transactions" element={<Transactions />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
       </Route>

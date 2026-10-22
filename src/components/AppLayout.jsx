@@ -8,7 +8,7 @@ import MobileHeader from '@/components/MobileHeader';
 import BottomNav from '@/components/BottomNav';
 import {
   LayoutDashboard, TrendingUp, Wallet, Landmark, ArrowLeftRight,
-  FileClock, UserCog, Menu, X, ChevronRight, Bell, LogOut
+  FileClock, UserCog, Menu, X, ChevronRight, Bell, LogOut, History
 } from 'lucide-react';
 
 const navGroups = [
@@ -36,6 +36,7 @@ const navGroups = [
     label: "M3 — Synergies",
     items: [
       { to: "/arbitrage", label: "Passerelle d'arbitrage", icon: ArrowLeftRight, entity: "TRANSVERSE" },
+      { to: "/transactions", label: "Historique des transactions", icon: History, entity: "TRANSVERSE" },
       { to: "/history", label: "Piste d'audit", icon: FileClock, entity: "TRANSVERSE" },
     ],
   },

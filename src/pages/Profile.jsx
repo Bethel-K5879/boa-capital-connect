@@ -10,7 +10,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import StatusBadge from '@/components/brand/StatusBadge';
 import AccountDeletion from '@/components/AccountDeletion';
-import { ShieldCheck, Lock, Smartphone, FileCheck, Fingerprint, KeyRound, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Lock, Smartphone, FileCheck, Fingerprint, KeyRound, AlertCircle, CheckCircle2, LogOut } from 'lucide-react';
 
 export default function Profile() {
   const { portfolio, loading, refresh } = usePortfolio();
@@ -21,6 +21,10 @@ export default function Profile() {
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
   }, []);
+
+  async function handleLogout() {
+    await base44.auth.logout("/login");
+  }
 
   if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
 
@@ -83,6 +87,19 @@ export default function Profile() {
           <ComplianceRow icon={AlertCircle} text="Conformité LCB-FT — traçabilité des mouvements de fonds" verified />
           <ComplianceRow icon={AlertCircle} text="Séparation SGI / SGO — legal_entity sur chaque transaction" verified />
           <ComplianceRow icon={Smartphone} text="Mentions légales et d'agrément AMF-UMOA" verified />
+        </CardContent>
+      </Card>
+
+      {/* Session */}
+      <Card>
+        <CardContent className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-medium text-sm">Session</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Se déconnecter de la plateforme sur cet appareil.</p>
+          </div>
+          <Button variant="outline" onClick={handleLogout} className="w-full sm:w-auto text-destructive hover:text-destructive">
+            <LogOut className="w-4 h-4 mr-2" /> Se déconnecter
+          </Button>
         </CardContent>
       </Card>
 
