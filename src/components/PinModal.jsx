@@ -13,17 +13,22 @@ import { ShieldCheck, Lock } from 'lucide-react';
 export default function PinModal({ open, onClose, onConfirm, title = "Confirmation PIN transactionnel", description = "Saisissez votre PIN à 4 chiffres pour valider cette opération.", pinValue = "0000" }) {
   const [digits, setDigits] = useState(["", "", "", ""]);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const refs = useRef([]);
+  const busyRef = useRef(false);
 
   useEffect(() => {
     if (open) {
       setDigits(["", "", "", ""]);
       setError("");
+      setBusy(false);
+      busyRef.current = false;
       setTimeout(() => refs.current[0]?.focus(), 100);
     }
   }, [open]);
 
   const handleChange = (idx, val) => {
+    if (busyRef.current) return;
     if (!/^\d?$/.test(val)) return;
     const next = [...digits];
     next[idx] = val;
@@ -43,7 +48,9 @@ export default function PinModal({ open, onClose, onConfirm, title = "Confirmati
     }
   };
 
-  const submit = (pin) => {
+  const submit = async (pin) => {
+    // Garde-fou: une seule opération par saisie de PIN (anti double soumission)
+    if (busyRef.current) return;
     if (pin.length !== 4) {
       setError("Veuillez saisir les 4 chiffres.");
       return;
@@ -54,7 +61,14 @@ export default function PinModal({ open, onClose, onConfirm, title = "Confirmati
       refs.current[0]?.focus();
       return;
     }
-    onConfirm();
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await onConfirm();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   };
 
   return (
@@ -77,9 +91,10 @@ export default function PinModal({ open, onClose, onConfirm, title = "Confirmati
               inputMode="numeric"
               maxLength={1}
               value={d}
+              disabled={busy}
               onChange={(e) => handleChange(i, e.target.value)}
               onKeyDown={(e) => handleKeyDown(i, e)}
-              className="w-14 h-16 text-center text-2xl font-bold rounded-xl border-2 border-border focus:border-brand-blue focus:outline-none bg-card transition-colors"
+              className="w-14 h-16 text-center text-2xl font-bold rounded-xl border-2 border-border focus:border-brand-blue focus:outline-none bg-card transition-colors disabled:opacity-60"
               aria-label={`Chiffre ${i + 1}`}
             />
           ))}
@@ -95,9 +110,9 @@ export default function PinModal({ open, onClose, onConfirm, title = "Confirmati
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Annuler</Button>
-          <Button onClick={() => submit(digits.join(""))} className="bg-brand-blue hover:bg-brand-blue-deep">
-            Valider
+          <Button variant="outline" onClick={onClose} disabled={busy}>Annuler</Button>
+          <Button onClick={() => submit(digits.join(""))} disabled={busy} className="bg-brand-blue hover:bg-brand-blue-deep">
+            {busy ? "Traitement..." : "Valider"}
           </Button>
         </DialogFooter>
       </DialogContent>

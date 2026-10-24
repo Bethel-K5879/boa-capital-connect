@@ -1,0 +1,141 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { base44 } from '@/api/base44Client';
+import { formatXOF, formatPercent, priceChangePct } from '@/lib/finance';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import EntityBadge from '@/components/brand/EntityBadge';
+import OrderDialog from '@/components/markets/OrderDialog';
+import { ArrowLeft, ArrowUpRight, ArrowDownRight, Minus, TrendingUp } from 'lucide-react';
+
+/**
+ * Fiche produit SGI : consultation directe du cours d'un titre coté (BRVM).
+ */
+export default function SecurityDetail() {
+  const { symbol } = useParams();
+  const navigate = useNavigate();
+  const [security, setSecurity] = useState(null);
+  const [position, setPosition] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [showOrder, setShowOrder] = useState(false);
+
+  const loadPosition = useCallback(async (sym) => {
+    const { items } = await base44.entities.Position.filter({ instrument_symbol: sym, legal_entity: "SGI" }, { limit: 1 });
+    setPosition(items[0] || null);
+  }, []);
+
+  useEffect(() => {
+    base44.entities.Security.filter({ symbol }, { limit: 1 })
+      .then(async ({ items }) => {
+        setSecurity(items[0] || null);
+        if (items[0]) await loadPosition(items[0].symbol);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [symbol, loadPosition]);
+
+  if (loading) {
+    return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
+  }
+
+  if (!security) {
+    return <div className="py-20 text-center text-muted-foreground">Titre introuvable.</div>;
+  }
+
+  const change = priceChangePct(security.last_price, security.previous_close);
+  const changeAbs = security.last_price - (security.previous_close || security.last_price);
+  const up = change > 0;
+  const down = change < 0;
+  const rangePct = security.day_high > security.day_low
+    ? Math.min(100, Math.max(0, ((security.last_price - security.day_low) / (security.day_high - security.day_low)) * 100))
+    : 50;
+  const pnl = position ? (security.last_price - position.average_cost) * position.quantity : 0;
+
+  return (
+    <div className="space-y-6">
+      <button onClick={() => navigate("/markets")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-brand-blue transition-colors">
+        <ArrowLeft className="w-4 h-4" /> Retour aux cotations SGI
+      </button>
+
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-xs text-muted-foreground">{security.sector}</span>
+            <EntityBadge entity="SGI" />
+          </div>
+          <h1 className="text-2xl font-bold text-brand-blue">{security.name}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{security.symbol} · BRVM · Cotation différée</p>
+        </div>
+        <Button onClick={() => setShowOrder(true)} className="bg-brand-blue hover:bg-brand-blue-deep w-full sm:w-auto">
+          <TrendingUp className="w-4 h-4 mr-2" /> Passer un ordre
+        </Button>
+      </div>
+
+      {/* Cours */}
+      <Card>
+        <CardContent className="p-5 space-y-5">
+          <div className="flex items-end justify-between gap-4 flex-wrap">
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Dernier cours</p>
+              <p className="text-3xl font-bold mt-1">{formatXOF(security.last_price)}</p>
+            </div>
+            <span className={`inline-flex items-center gap-1 text-sm font-semibold ${up ? "text-emerald-600" : down ? "text-red-600" : "text-muted-foreground"}`}>
+              {up ? <ArrowUpRight className="w-4 h-4" /> : down ? <ArrowDownRight className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
+              {formatXOF(Math.abs(changeAbs))} ({formatPercent(change)})
+            </span>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs text-muted-foreground mb-2">
+              <span>Plus bas {formatXOF(security.day_low)}</span>
+              <span>Plus haut {formatXOF(security.day_high)}</span>
+            </div>
+            <div className="relative h-2 rounded-full bg-muted">
+              <div className="absolute inset-y-0 left-0 rounded-full bg-brand-blue-soft" style={{ width: `${rangePct}%` }} />
+              <div className="absolute -top-1 w-4 h-4 rounded-full bg-brand-blue border-2 border-card" style={{ left: `calc(${rangePct}% - 8px)` }} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <Quote label="Clôture précédente" value={formatXOF(security.previous_close)} />
+            <Quote label="Plus haut du jour" value={formatXOF(security.day_high)} />
+            <Quote label="Plus bas du jour" value={formatXOF(security.day_low)} />
+            <Quote label="Volume échangé" value={security.volume ? security.volume.toLocaleString("fr-FR") : "—"} />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Position détenue */}
+      {position && (
+        <Card>
+          <CardHeader><CardTitle className="text-base text-brand-blue">Ma position sur ce titre</CardTitle></CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Quote label="Quantité" value={`${position.quantity} titres`} />
+              <Quote label="Prix de revient" value={formatXOF(position.average_cost)} />
+              <Quote label="Valorisation" value={formatXOF(position.quantity * security.last_price)} />
+              <Quote
+                label="+/- value latente"
+                value={formatXOF(pnl)}
+                valueClass={pnl >= 0 ? "text-emerald-600" : "text-red-600"}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {showOrder && (
+        <OrderDialog security={security} onClose={() => { setShowOrder(false); loadPosition(security.symbol); }} />
+      )}
+    </div>
+  );
+}
+
+function Quote({ label, value, valueClass }) {
+  return (
+    <div className="bg-muted/50 rounded-lg p-3">
+      <p className="text-xs text-muted-foreground uppercase tracking-wider">{label}</p>
+      <p className={`text-sm font-semibold mt-1 ${valueClass || ""}`}>{value}</p>
+    </div>
+  );
+}

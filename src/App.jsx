@@ -10,6 +10,7 @@ import ScrollToTop from './components/ScrollToTop';
 import AppLayout from '@/components/AppLayout';
 import Home from '@/pages/Home';
 import Markets from '@/pages/Markets';
+import SecurityDetail from '@/pages/SecurityDetail';
 import Account from '@/pages/Account';
 import Funds from '@/pages/Funds';
 import FundDetail from '@/pages/FundDetail';
@@ -55,6 +56,7 @@ const AuthenticatedApp = () => {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/markets" element={<Markets />} />
+          <Route path="/securities/:symbol" element={<SecurityDetail />} />
           <Route path="/account" element={<Account />} />
           <Route path="/funds" element={<Funds />} />
           <Route path="/funds/:id" element={<FundDetail />} />

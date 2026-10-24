@@ -29,6 +29,14 @@
         "RACHAT"
       ]
     },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "MOBILE_MONEY",
+        "VIREMENT_BANCAIRE"
+      ],
+      "description": "Moyen de paiement (souscription) ou mode de r\u00e8glement (rachat)"
+    },
     "amount": {
       "type": "integer",
       "description": "Montant en XOF (entier, sans d\u00e9cimale)"

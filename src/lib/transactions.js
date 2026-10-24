@@ -5,6 +5,8 @@
  * avec repli sur la date de création de l'enregistrement.
  */
 
+import { paymentMethodLabels } from '@/lib/payments';
+
 export const FUND_TYPES = ["MONETAIRE", "OBLIGATAIRE", "ACTIONS", "DIVERSIFIE"];
 
 export const fundTypeLabels = {
@@ -49,11 +51,13 @@ export function fromOrder(order) {
 
 export function fromSubscription(sub) {
   const label = operationLabels[sub.operation] || sub.operation;
+  const parts = `${sub.fund_isin} · ${sub.shares ? sub.shares.toFixed(4) : "—"} parts`;
+  const method = paymentMethodLabels[sub.payment_method];
   return normalize(
     sub,
     label,
     sub.fund_name,
-    `${sub.fund_isin} · ${sub.shares ? sub.shares.toFixed(4) : "—"} parts`,
+    method ? `${parts} · ${method}` : parts,
     sub.amount,
     "SGO",
     sub.settlement_date

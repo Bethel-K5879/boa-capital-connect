@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { paymentMethods, paymentMethodLabels } from '@/lib/payments';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import EntityBadge from '@/components/brand/EntityBadge';
 import SrriBadge from '@/components/brand/SrriBadge';
@@ -197,6 +199,7 @@ function InfoRow({ label, value, note }) {
 
 function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
   const [amount, setAmount] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState(paymentMethods[0].value);
   const [showPin, setShowPin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
@@ -205,6 +208,12 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
   const shares = fund.vl ? amt / fund.vl : 0;
   const isSub = operation === "SOUSCRIPTION";
   const sgoBalance = portfolio?.sgo_cash_balance || 0;
+
+  const settlementPreview = React.useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + (fund.settlement_delay_days || 2));
+    return d.toISOString().split("T")[0];
+  }, [fund.settlement_delay_days]);
 
   async function handleConfirm() {
     setSubmitting(true);
@@ -231,6 +240,7 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
         fund_isin: fund.isin,
         fund_name: fund.name,
         operation,
+        payment_method: paymentMethod,
         amount: amt,
         shares: parseFloat(shares.toFixed(4)),
         vl_applied: fund.vl,
@@ -328,6 +338,7 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
               <Row label="Montant" value={formatXOF(amt)} />
               <Row label="Parts" value={result.shares.toFixed(4)} />
               <Row label="VL appliquée" value={formatXOF(fund.vl)} />
+              <Row label={isSub ? "Moyen de paiement" : "Mode de règlement"} value={paymentMethodLabels[paymentMethod]} />
               <Row label="Règlement" value={formatDate(result.settlementDate)} />
             </div>
             <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
@@ -360,12 +371,26 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
               <Input type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" className="mt-1" />
             </div>
 
-            {amt > 0 && (
-              <div className="bg-brand-blue-soft rounded-lg p-3 space-y-1.5 text-sm">
-                <div className="flex justify-between"><span className="text-muted-foreground">Parts estimées</span><span className="font-medium">{shares.toFixed(4)}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">VL appliquée</span><span className="font-medium">{formatXOF(fund.vl)}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Règlement</span><span className="font-medium">J+{fund.settlement_delay_days}</span></div>
+            <div>
+              <Label className="text-xs">{isSub ? "Moyen de paiement" : "Mode de règlement"}</Label>
+              <Select value={paymentMethod} onValueChange={setPaymentMethod}>
+                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {paymentMethods.map((m) => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {amt > 0 ? (
+              <div className="rounded-lg border border-border divide-y divide-border text-sm">
+                <SummaryRow label="Montant" value={formatXOF(amt)} />
+                <SummaryRow label="VL appliquée" value={formatXOF(fund.vl)} />
+                <SummaryRow label="Parts estimées" value={shares.toFixed(4)} />
+                <SummaryRow label={isSub ? "Moyen de paiement" : "Mode de règlement"} value={paymentMethodLabels[paymentMethod]} />
+                <SummaryRow label="Règlement estimé" value={`J+${fund.settlement_delay_days} (${formatDate(settlementPreview)})`} strong />
               </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Saisissez un montant pour afficher le détail de l'opération.</p>
             )}
 
             {!isSub && amt > sgoBalance && (
@@ -403,6 +428,15 @@ function Row({ label, value, mono }) {
     <div className="flex items-center justify-between">
       <span className="text-muted-foreground">{label}</span>
       <span className={`font-medium ${mono ? "font-mono text-xs" : ""}`}>{value}</span>
+    </div>
+  );
+}
+
+function SummaryRow({ label, value, strong }) {
+  return (
+    <div className="flex items-center justify-between px-3 py-2">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={strong ? "font-bold text-brand-blue" : "font-medium"}>{value}</span>
     </div>
   );
 }
