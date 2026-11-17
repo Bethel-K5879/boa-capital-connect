@@ -26,6 +26,12 @@ export function usePortfolio() {
           pin_set: true,
           two_fa_enabled: true,
         });
+      } else if (pf.sgi_cash_balance === 5_000_000 && pf.sgo_cash_balance === 3_000_000) {
+        // Assainissement: soldes de démonstration hérités (aucun dépôt réel) → remis à zéro
+        pf = await base44.entities.Portfolio.update(pf.id, {
+          sgi_cash_balance: 0,
+          sgo_cash_balance: 0,
+        });
       }
       setPortfolio(pf);
       const { items: pos } = await base44.entities.Position.filter({}, { sort: "-created_date", limit: 100 });

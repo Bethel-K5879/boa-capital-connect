@@ -203,11 +203,20 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
   const [showPin, setShowPin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  const [positionQty, setPositionQty] = useState(0);
 
   const amt = parseInt(amount) || 0;
   const shares = fund.vl ? amt / fund.vl : 0;
   const isSub = operation === "SOUSCRIPTION";
   const sgoBalance = portfolio?.sgo_cash_balance || 0;
+  const insufficientCash = amt > sgoBalance;
+  const insufficientParts = !isSub && shares > positionQty;
+
+  React.useEffect(() => {
+    base44.entities.Position.filter({ instrument_symbol: fund.isin, legal_entity: "SGO" }, { limit: 1 })
+      .then(({ items }) => setPositionQty(items[0]?.quantity || 0))
+      .catch(() => setPositionQty(0));
+  }, [fund.isin]);
 
   const settlementPreview = React.useMemo(() => {
     const d = new Date();
@@ -221,9 +230,15 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
       const ref = uuidv4();
       const idemKey = uuidv4();
 
-      // Pré-trade: contrôle provision pour rachat
-      if (!isSub && amt > sgoBalance) {
-        alert("Provision insuffisante sur le compte SGO.");
+      // Pré-trade: aucun montant fictif — provision espèces et parts réellement détenues
+      if (amt > sgoBalance) {
+        alert("Provision insuffisante sur le compte SGO. Effectuez un dépôt au préalable.");
+        setShowPin(false);
+        setSubmitting(false);
+        return;
+      }
+      if (!isSub && shares > positionQty) {
+        alert("Parts insuffisantes pour ce rachat.");
         setShowPin(false);
         setSubmitting(false);
         return;
@@ -273,7 +288,7 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
       // Mise à jour du solde SGO
       const delta = isSub ? -amt : amt;
       await base44.entities.Portfolio.update(portfolio.id, {
-        sgo_cash_balance: sgoBalance + delta,
+        sgo_cash_balance: Math.max(0, sgoBalance + delta),
       });
 
       // Création / mise à jour de la position
@@ -393,8 +408,11 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
               <p className="text-xs text-muted-foreground">Saisissez un montant pour afficher le détail de l'opération.</p>
             )}
 
-            {!isSub && amt > sgoBalance && (
-              <p className="text-sm text-destructive">Provision insuffisante sur le compte SGO.</p>
+            {insufficientCash && (
+              <p className="text-sm text-destructive">Provision insuffisante sur le compte SGO. Effectuez un dépôt au préalable.</p>
+            )}
+            {insufficientParts && (
+              <p className="text-sm text-destructive">Parts insuffisantes : vous détenez {positionQty.toFixed(4)} part(s) de ce fonds.</p>
             )}
 
             <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
@@ -404,7 +422,7 @@ function SubscriptionModal({ fund, operation, portfolio, onClose, onDone }) {
 
           <DialogFooter>
             <Button variant="outline" onClick={onClose}>Annuler</Button>
-            <Button onClick={() => setShowPin(true)} disabled={!amount || (!isSub && amt > sgoBalance) || submitting}
+            <Button onClick={() => setShowPin(true)} disabled={!amount || insufficientCash || insufficientParts || submitting}
               className={isSub ? "bg-accent hover:brightness-95" : "bg-red-600 hover:bg-red-700"}>
               {isSub ? "Confirmer la souscription" : "Confirmer le rachat"}
             </Button>
