@@ -4,7 +4,6 @@ import { base44 } from '@/api/base44Client';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { formatXOF } from '@/lib/finance';
 import { Card, CardContent } from '@/components/ui/card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import EntityBadge from '@/components/brand/EntityBadge';
 import SgiDashboard from '@/components/dashboard/SgiDashboard';
 import SgoDashboard from '@/components/dashboard/SgoDashboard';
@@ -50,18 +49,10 @@ export default function Home() {
         <EntityBadge entity="TRANSVERSE" />
       </div>
 
-      <Tabs defaultValue="sgi">
-        <TabsList className="bg-muted">
-          <TabsTrigger value="sgi">SGI</TabsTrigger>
-          <TabsTrigger value="sgo">SGO</TabsTrigger>
-        </TabsList>
-        <TabsContent value="sgi" className="mt-6">
-          <SgiDashboard portfolio={portfolio} positions={sgiPositions} orders={recentOrders} />
-        </TabsContent>
-        <TabsContent value="sgo" className="mt-6">
-          <SgoDashboard portfolio={portfolio} positions={sgoPositions} subscriptions={recentSubs} />
-        </TabsContent>
-      </Tabs>
+      <div className="space-y-8">
+        <SgiDashboard portfolio={portfolio} positions={sgiPositions} orders={recentOrders} />
+        <SgoDashboard portfolio={portfolio} positions={sgoPositions} subscriptions={recentSubs} />
+      </div>
 
       {/* Actions transverses */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

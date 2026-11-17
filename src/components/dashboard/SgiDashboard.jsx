@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import EntityBadge from '@/components/brand/EntityBadge';
 import DashboardKpi from '@/components/dashboard/DashboardKpi';
 import AllocationCard from '@/components/dashboard/AllocationCard';
 import PositionsCard from '@/components/dashboard/PositionsCard';
@@ -22,13 +21,14 @@ export default function SgiDashboard({ portfolio, positions, orders }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-brand-blue">Compte-titres BRVM</span>
-          <EntityBadge entity="SGI" />
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-deep px-4 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs font-bold uppercase tracking-widest text-white/70">SGI</span>
+          <span className="h-4 w-px bg-white/30" />
+          <span className="font-semibold text-white">Compte-titres BRVM</span>
         </div>
         <Link to="/markets" className="w-full sm:w-auto">
-          <Button className="w-full sm:w-auto bg-brand-blue hover:bg-brand-blue-deep">
+          <Button className="w-full sm:w-auto bg-card text-brand-blue hover:bg-card/90">
             <TrendingUp className="w-4 h-4 mr-2" /> Passer un ordre
           </Button>
         </Link>
