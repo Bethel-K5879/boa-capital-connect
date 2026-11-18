@@ -7,10 +7,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import EntityBadge from '@/components/brand/EntityBadge';
 import SgiDashboard from '@/components/dashboard/SgiDashboard';
 import SgoDashboard from '@/components/dashboard/SgoDashboard';
+import MobileMoneySection from '@/components/wallet/MobileMoneySection';
 import { ArrowLeftRight, ShieldCheck, ChevronRight } from 'lucide-react';
 
 export default function Home() {
-  const { portfolio, positions, loading } = usePortfolio();
+  const { portfolio, positions, loading, refresh } = usePortfolio();
   const [recentOrders, setRecentOrders] = useState([]);
   const [recentSubs, setRecentSubs] = useState([]);
 
@@ -59,6 +60,9 @@ export default function Home() {
         <QuickAction to="/arbitrage" label="Passerelle d'arbitrage SGI ↔ SGO" icon={ArrowLeftRight} />
         <QuickAction to="/profile" label="Sécurité, PIN & KYC" icon={ShieldCheck} />
       </div>
+
+      {/* Dépôts & retraits Mobile Money */}
+      <MobileMoneySection portfolio={portfolio} onDone={refresh} />
     </div>
   );
 }
