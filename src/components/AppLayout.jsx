@@ -35,6 +35,7 @@ const navGroups = [
   {
     label: "M3 — Synergies",
     items: [
+      { to: "/deposits", label: "Dépôts & retraits", icon: Wallet, entity: "TRANSVERSE" },
       { to: "/arbitrage", label: "Passerelle d'arbitrage", icon: ArrowLeftRight, entity: "TRANSVERSE" },
       { to: "/transactions", label: "Historique des transactions", icon: History, entity: "TRANSVERSE" },
       { to: "/history", label: "Piste d'audit", icon: FileClock, entity: "TRANSVERSE" },

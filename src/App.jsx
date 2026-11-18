@@ -12,6 +12,7 @@ import Home from '@/pages/Home';
 import Markets from '@/pages/Markets';
 import SecurityDetail from '@/pages/SecurityDetail';
 import Account from '@/pages/Account';
+import Deposits from '@/pages/Deposits';
 import Funds from '@/pages/Funds';
 import FundDetail from '@/pages/FundDetail';
 import MySubscriptions from '@/pages/MySubscriptions';
@@ -58,6 +59,7 @@ const AuthenticatedApp = () => {
           <Route path="/markets" element={<Markets />} />
           <Route path="/securities/:symbol" element={<SecurityDetail />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/deposits" element={<Deposits />} />
           <Route path="/funds" element={<Funds />} />
           <Route path="/funds/:id" element={<FundDetail />} />
           <Route path="/my-subscriptions" element={<MySubscriptions />} />
