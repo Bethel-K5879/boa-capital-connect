@@ -139,8 +139,8 @@ function PositionsTable({ positions }) {
           <tr className="border-b border-border text-xs text-muted-foreground uppercase">
             <th className="text-left font-medium px-4 py-2.5">Instrument</th>
             <th className="text-right font-medium px-4 py-2.5">Quantité</th>
-            <th className="text-right font-medium px-4 py-2.5">PRU</th>
-            <th className="text-right font-medium px-4 py-2.5">Cours</th>
+            <th className="text-right font-medium px-4 py-2.5 hidden sm:table-cell">PRU</th>
+            <th className="text-right font-medium px-4 py-2.5 hidden sm:table-cell">Cours</th>
             <th className="text-right font-medium px-4 py-2.5">Valorisation</th>
             <th className="text-right font-medium px-4 py-2.5 hidden sm:table-cell">P&L</th>
           </tr>
@@ -155,8 +155,8 @@ function PositionsTable({ positions }) {
                   <p className="text-xs text-muted-foreground">{p.instrument_symbol}</p>
                 </td>
                 <td className="px-4 py-3 text-right">{p.quantity}</td>
-                <td className="px-4 py-3 text-right text-muted-foreground">{formatXOF(p.average_cost)}</td>
-                <td className="px-4 py-3 text-right">{formatXOF(p.current_price)}</td>
+                <td className="px-4 py-3 text-right text-muted-foreground hidden sm:table-cell">{formatXOF(p.average_cost)}</td>
+                <td className="px-4 py-3 text-right hidden sm:table-cell">{formatXOF(p.current_price)}</td>
                 <td className="px-4 py-3 text-right font-semibold">{formatXOF(p.valuation)}</td>
                 <td className="px-4 py-3 text-right hidden sm:table-cell">
                   <span className={pnl >= 0 ? "text-emerald-600" : "text-red-600"}>

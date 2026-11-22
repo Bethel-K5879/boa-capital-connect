@@ -41,9 +41,9 @@ export default function Profile() {
           <div className="w-16 h-16 rounded-full brand-gradient flex items-center justify-center text-white text-xl font-bold">
             {user?.full_name?.split(" ").map(s => s[0]).slice(0, 2).join("") || "U"}
           </div>
-          <div>
-            <p className="font-semibold text-lg">{user?.full_name || "Utilisateur"}</p>
-            <p className="text-sm text-muted-foreground">{user?.email}</p>
+          <div className="min-w-0">
+            <p className="font-semibold text-lg truncate">{user?.full_name || "Utilisateur"}</p>
+            <p className="text-sm text-muted-foreground truncate">{user?.email}</p>
             <p className="text-xs text-muted-foreground mt-1">Rôle: {user?.role || "user"}</p>
           </div>
         </CardContent>

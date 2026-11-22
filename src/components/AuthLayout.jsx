@@ -4,7 +4,7 @@ import AuthPresentation from "@/components/AuthPresentation";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-background">
+    <div className="min-h-[100dvh] grid lg:grid-cols-2 bg-background">
       <aside className="hidden lg:block brand-gradient">
         <AuthPresentation />
       </aside>

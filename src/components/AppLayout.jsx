@@ -119,7 +119,7 @@ export default function AppLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-[100dvh] bg-background flex">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 border-r border-border bg-sidebar">
         <SidebarContent />
@@ -129,8 +129,19 @@ export default function AppLayout() {
       {mobileOpen && (
         <>
           <div className="fixed inset-0 bg-black/30 z-40 lg:hidden" onClick={() => setMobileOpen(false)} />
-          <aside className="fixed left-0 top-0 bottom-0 w-64 z-50 bg-sidebar lg:hidden animate-slide-in">
-            <SidebarContent />
+          <aside className="fixed left-0 top-0 bottom-0 w-72 max-w-[85vw] z-50 bg-sidebar lg:hidden animate-slide-in flex flex-col">
+            <div className="flex items-center justify-end px-3 pt-3">
+              <button
+                className="p-2 rounded-lg hover:bg-muted"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Fermer le menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 min-h-0">
+              <SidebarContent />
+            </div>
           </aside>
         </>
       )}
@@ -138,7 +149,7 @@ export default function AppLayout() {
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile top header (back button + page title) */}
-        <MobileHeader />
+        <MobileHeader onOpenMenu={() => setMobileOpen(true)} />
 
         {/* Desktop header */}
         <header className="hidden md:flex h-16 border-b border-border bg-card/80 backdrop-blur-sm items-center justify-between px-4 lg:px-6 sticky top-0 z-30 select-none">
@@ -175,8 +186,8 @@ export default function AppLayout() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 pb-24 md:pb-6 animate-fade-in">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-5 sm:py-6 pb-24 md:pb-6 animate-fade-in">
             <Outlet />
           </div>
         </main>
