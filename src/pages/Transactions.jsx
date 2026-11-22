@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import EntityBadge from '@/components/brand/EntityBadge';
 import TransactionList from '@/components/transactions/TransactionList';
+import TransactionFilters from '@/components/transactions/TransactionFilters';
 import { FUND_TYPES, fundTypeLabels, fromOrder, fromSubscription, fromArbitrage, sortByDateDesc } from '@/lib/transactions';
 
 export default function Transactions() {
   const [recent, setRecent] = useState([]);
   const [byType, setByType] = useState({});
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState(FUND_TYPES[0]);
 
   useEffect(() => {
     loadTransactions();
@@ -82,24 +83,20 @@ export default function Transactions() {
           <CardTitle className="text-base text-brand-blue">10 dernières transactions par type de fonds</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Tabs defaultValue={FUND_TYPES[0]}>
-            <div className="px-4 pt-4 overflow-x-auto">
-              <TabsList className="bg-muted">
-                {FUND_TYPES.map((type) => (
-                  <TabsTrigger key={type} value={type}>{fundTypeLabels[type]}</TabsTrigger>
-                ))}
-              </TabsList>
-            </div>
-            {FUND_TYPES.map((type) => (
-              <TabsContent key={type} value={type} className="mt-4">
-                <TransactionList
-                  items={byType[type] || []}
-                  loading={loading}
-                  emptyText={`Aucune transaction sur les fonds ${fundTypeLabels[type].toLowerCase()}.`}
-                />
-              </TabsContent>
-            ))}
-          </Tabs>
+          <div className="px-4 pt-4">
+            <TransactionFilters
+              value={filter}
+              onChange={setFilter}
+              options={FUND_TYPES.map((type) => ({ value: type, label: fundTypeLabels[type] }))}
+            />
+          </div>
+          <div className="mt-3">
+            <TransactionList
+              items={byType[filter] || []}
+              loading={loading}
+              emptyText={`Aucune transaction sur les fonds ${fundTypeLabels[filter].toLowerCase()}.`}
+            />
+          </div>
         </CardContent>
       </Card>
     </div>
