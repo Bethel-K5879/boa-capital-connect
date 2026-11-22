@@ -175,12 +175,12 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
             </div>
           </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={onClose}>Annuler</Button>
+          <DialogFooter className="sticky bottom-0 bg-background pt-3 -mx-1 px-1 gap-2">
+            <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">Annuler</Button>
             <Button
               onClick={() => setShowPin(true)}
               disabled={blocked}
-              className={isDeposit ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-600 hover:bg-red-700"}
+              className={`w-full sm:w-auto ${isDeposit ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-600 hover:bg-red-700"}`}
             >
               {isDeposit ? <ArrowDownToLine className="w-4 h-4 mr-1.5" /> : <ArrowUpFromLine className="w-4 h-4 mr-1.5" />}
               {isDeposit ? "Déposer" : "Retirer"}
