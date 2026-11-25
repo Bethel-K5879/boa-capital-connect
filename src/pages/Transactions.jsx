@@ -1,73 +1,69 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
+import { loadFunds } from '@/lib/fundCatalog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import EntityBadge from '@/components/brand/EntityBadge';
+import PageHeader from '@/components/layout/PageHeader';
 import TransactionList from '@/components/transactions/TransactionList';
 import TransactionFilters from '@/components/transactions/TransactionFilters';
 import { FUND_TYPES, fundTypeLabels, fromOrder, fromSubscription, fromArbitrage, sortByDateDesc } from '@/lib/transactions';
 
 export default function Transactions() {
   const [recent, setRecent] = useState([]);
-  const [byType, setByType] = useState({});
+  const [subscriptions, setSubscriptions] = useState([]);
+  const [fundTypeByIsin, setFundTypeByIsin] = useState({});
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState(FUND_TYPES[0]);
 
   useEffect(() => {
-    loadTransactions();
-  }, []);
+    let active = true;
 
-  async function loadTransactions() {
-    try {
-      const [orders, subs, arbs, funds] = await Promise.all([
+    async function load() {
+      // 1 seul appel de souscriptions (60 lignes) puis regroupement local par type de fonds
+      const [ordersPage, subsPage, arbsPage, funds] = await Promise.all([
         base44.entities.Order.filter({}, { sort: "-transmitted_at", limit: 10 }),
-        base44.entities.Subscription.filter({}, { sort: "-settlement_date", limit: 10 }),
+        base44.entities.Subscription.filter({}, { sort: "-settlement_date", limit: 60 }),
         base44.entities.Arbitrage.filter({}, { sort: "-created_date", limit: 10 }),
-        base44.entities.Fund.filter({}, { sort: "name", limit: 100 }),
+        loadFunds(),
       ]);
+      if (!active) return;
 
+      const subs = subsPage.items;
       setRecent(
         sortByDateDesc([
-          ...orders.items.map(fromOrder),
-          ...subs.items.map(fromSubscription),
-          ...arbs.items.map(fromArbitrage),
+          ...ordersPage.items.map(fromOrder),
+          ...subs.slice(0, 10).map(fromSubscription),
+          ...arbsPage.items.map(fromArbitrage),
         ]).slice(0, 10)
       );
-
-      const isinsByType = {};
-      funds.items.forEach((f) => {
-        isinsByType[f.fund_type] = isinsByType[f.fund_type] || [];
-        isinsByType[f.fund_type].push(f.isin);
-      });
-
-      const typeEntries = await Promise.all(
-        FUND_TYPES.map(async (type) => {
-          const isins = isinsByType[type] || [];
-          if (isins.length === 0) return [type, []];
-          const { items } = await base44.entities.Subscription.filter(
-            { fund_isin: { $in: isins } },
-            { sort: "-settlement_date", limit: 10 }
-          );
-          return [type, items.map(fromSubscription)];
-        })
-      );
-
-      setByType(Object.fromEntries(typeEntries));
-    } finally {
-      setLoading(false);
+      setSubscriptions(subs);
+      setFundTypeByIsin(Object.fromEntries(funds.map((f) => [f.isin, f.fund_type])));
     }
-  }
+
+    load()
+      .catch(() => {})
+      .finally(() => { if (active) setLoading(false); });
+
+    return () => { active = false; };
+  }, []);
+
+  const byType = useMemo(() => {
+    const grouped = {};
+    FUND_TYPES.forEach((type) => {
+      grouped[type] = subscriptions
+        .filter((s) => fundTypeByIsin[s.fund_isin] === type)
+        .slice(0, 10)
+        .map(fromSubscription);
+    });
+    return grouped;
+  }, [subscriptions, fundTypeByIsin]);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-blue">Historique des transactions</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Ordres BRVM, souscriptions et rachats OPCVM, arbitrages — 10 dernières opérations
-          </p>
-        </div>
-        <EntityBadge entity="TRANSVERSE" />
-      </div>
+      <PageHeader
+        title="Historique des transactions"
+        subtitle="Ordres BRVM, souscriptions et rachats OPCVM, arbitrages — 10 dernières opérations"
+        entity="TRANSVERSE"
+      />
 
       {/* 10 dernières transactions, toutes entités confondues */}
       <Card>

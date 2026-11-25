@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import Logo from '@/components/brand/Logo';
 import EntityBadge from '@/components/brand/EntityBadge';
 import MobileHeader from '@/components/MobileHeader';
@@ -51,12 +51,8 @@ const navGroups = [
 
 export default function AppLayout() {
   const location = useLocation();
+  const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [user, setUser] = useState(null);
-
-  useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => {});
-  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -188,7 +184,11 @@ export default function AppLayout() {
         {/* Page content */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
           <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-5 sm:py-6 pb-24 md:pb-6 animate-fade-in">
-            <Outlet />
+            <React.Suspense
+              fallback={<div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>}
+            >
+              <Outlet />
+            </React.Suspense>
           </div>
         </main>
 

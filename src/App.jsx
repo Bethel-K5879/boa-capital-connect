@@ -8,24 +8,33 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import AppLayout from '@/components/AppLayout';
-import Home from '@/pages/Home';
-import Markets from '@/pages/Markets';
-import SecurityDetail from '@/pages/SecurityDetail';
-import Account from '@/pages/Account';
-import Deposits from '@/pages/Deposits';
-import Funds from '@/pages/Funds';
-import FundDetail from '@/pages/FundDetail';
-import MySubscriptions from '@/pages/MySubscriptions';
-import Arbitrage from '@/pages/Arbitrage';
-import History from '@/pages/History';
-import Transactions from '@/pages/Transactions';
-import Profile from '@/pages/Profile';
-import Login from '@/pages/Login';
-import Register from '@/pages/Register';
-import ForgotPassword from '@/pages/ForgotPassword';
-import ResetPassword from '@/pages/ResetPassword';
+import { lazy, Suspense } from 'react';
+
+// Pages chargées à la demande : le premier écran arrive plus vite sur mobile
+const Home = lazy(() => import('@/pages/Home'));
+const Markets = lazy(() => import('@/pages/Markets'));
+const SecurityDetail = lazy(() => import('@/pages/SecurityDetail'));
+const Account = lazy(() => import('@/pages/Account'));
+const Deposits = lazy(() => import('@/pages/Deposits'));
+const Funds = lazy(() => import('@/pages/Funds'));
+const FundDetail = lazy(() => import('@/pages/FundDetail'));
+const MySubscriptions = lazy(() => import('@/pages/MySubscriptions'));
+const Arbitrage = lazy(() => import('@/pages/Arbitrage'));
+const History = lazy(() => import('@/pages/History'));
+const Transactions = lazy(() => import('@/pages/Transactions'));
+const Profile = lazy(() => import('@/pages/Profile'));
+const Login = lazy(() => import('@/pages/Login'));
+const Register = lazy(() => import('@/pages/Register'));
+const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 import ProtectedRoute from '@/components/ProtectedRoute';
 // Add page imports here
+
+const RouteFallback = () => (
+  <div className="flex items-center justify-center py-20">
+    <div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" />
+  </div>
+);
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError } = useAuth();
@@ -48,7 +57,8 @@ const AuthenticatedApp = () => {
 
   // Render the main app
   return (
-    <Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -70,7 +80,8 @@ const AuthenticatedApp = () => {
         </Route>
       </Route>
       <Route path="*" element={<PageNotFound />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 };
 

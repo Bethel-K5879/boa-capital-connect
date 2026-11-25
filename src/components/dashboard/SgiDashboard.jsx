@@ -34,7 +34,7 @@ export default function SgiDashboard({ portfolio, positions, orders }) {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <DashboardKpi label="Compte espèces SGI" value={formatXOF(cash)} icon={Wallet} tone="blue" />
         <DashboardKpi label="Valorisation titres" value={formatXOF(valuation)} sub={`${positions.length} ligne(s)`} icon={TrendingUp} tone="blue" />
         <DashboardKpi label="Total SGI" value={formatXOF(cash + valuation)} icon={Briefcase} tone="blue" />

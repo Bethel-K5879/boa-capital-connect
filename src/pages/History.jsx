@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { formatDate } from '@/lib/finance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import PageHeader from '@/components/layout/PageHeader';
 import EntityBadge from '@/components/brand/EntityBadge';
-import { FileClock, Search } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { FileClock } from 'lucide-react';
 
 const entityLabels = {
   ORDER: "Ordre",
@@ -17,11 +18,14 @@ const entityLabels = {
   PIN: "PIN",
 };
 
+const PAGE_SIZE = 30;
+
 export default function History() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [entityFilter, setEntityFilter] = useState("ALL");
   const [legalFilter, setLegalFilter] = useState("ALL");
+  const [visible, setVisible] = useState(PAGE_SIZE);
 
   useEffect(() => {
     base44.entities.AuditLog.filter({}, { sort: "-created_date", limit: 200 })
@@ -30,21 +34,21 @@ export default function History() {
       .finally(() => setLoading(false));
   }, []);
 
-  const filtered = logs.filter(l => {
+  useEffect(() => { setVisible(PAGE_SIZE); }, [entityFilter, legalFilter]);
+
+  const filtered = useMemo(() => logs.filter((l) => {
     if (entityFilter !== "ALL" && l.entity_type !== entityFilter) return false;
     if (legalFilter !== "ALL" && l.legal_entity !== legalFilter) return false;
     return true;
-  });
+  }), [logs, entityFilter, legalFilter]);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-blue">Piste d'audit</h1>
-          <p className="text-sm text-muted-foreground mt-1">Traçabilité immuable de toutes les opérations — conformité AMF-UMOA</p>
-        </div>
-        <EntityBadge entity="TRANSVERSE" />
-      </div>
+      <PageHeader
+        title="Piste d'audit"
+        subtitle="Traçabilité immuable de toutes les opérations — conformité AMF-UMOA"
+        entity="TRANSVERSE"
+      />
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
@@ -80,28 +84,37 @@ export default function History() {
               <p className="text-sm text-muted-foreground">Aucun événement enregistré.</p>
             </div>
           ) : (
-            <div className="relative px-4 py-4">
-              <div className="absolute left-7 top-4 bottom-4 w-px bg-border" />
-              <div className="space-y-3">
-                {filtered.map((log) => (
-                  <div key={log.id} className="relative flex gap-3 items-start">
-                    <div className={`w-4 h-4 rounded-full border-2 border-card mt-1.5 shrink-0 z-10 ${
-                      log.legal_entity === "SGI" ? "bg-brand-blue" : log.legal_entity === "SGO" ? "bg-accent" : "bg-muted-foreground"
-                    }`} />
-                    <div className="flex-1 min-w-0 pb-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-medium">{log.action}</span>
-                        <span className="text-xs text-muted-foreground">·</span>
-                        <span className="text-xs text-muted-foreground">{entityLabels[log.entity_type] || log.entity_type}</span>
-                        {log.legal_entity && <EntityBadge entity={log.legal_entity} className="!px-1.5 !py-0 !text-[10px]" />}
+            <>
+              <div className="relative px-4 py-4">
+                <div className="absolute left-7 top-4 bottom-4 w-px bg-border" />
+                <div className="space-y-3">
+                  {filtered.slice(0, visible).map((log) => (
+                    <div key={log.id} className="relative flex gap-3 items-start">
+                      <div className={`w-4 h-4 rounded-full border-2 border-card mt-1.5 shrink-0 z-10 ${
+                        log.legal_entity === "SGI" ? "bg-brand-blue" : log.legal_entity === "SGO" ? "bg-accent" : "bg-muted-foreground"
+                      }`} />
+                      <div className="flex-1 min-w-0 pb-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-medium">{log.action}</span>
+                          <span className="text-xs text-muted-foreground">·</span>
+                          <span className="text-xs text-muted-foreground">{entityLabels[log.entity_type] || log.entity_type}</span>
+                          {log.legal_entity && <EntityBadge entity={log.legal_entity} className="!px-1.5 !py-0 !text-[10px]" />}
+                        </div>
+                        {log.details && <p className="text-xs text-muted-foreground mt-0.5">{log.details}</p>}
+                        <p className="text-[10px] text-muted-foreground/70 mt-0.5 font-mono break-all">{log.entity_ref} · {formatDate(log.created_date, true)}</p>
                       </div>
-                      {log.details && <p className="text-xs text-muted-foreground mt-0.5">{log.details}</p>}
-                      <p className="text-[10px] text-muted-foreground/70 mt-0.5 font-mono">{log.entity_ref} · {formatDate(log.created_date, true)}</p>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+              {filtered.length > visible && (
+                <div className="px-4 pb-4">
+                  <Button variant="outline" className="w-full" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+                    Afficher plus ({filtered.length - visible} restants)
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

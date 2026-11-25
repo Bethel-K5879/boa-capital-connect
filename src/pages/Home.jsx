@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { formatXOF } from '@/lib/finance';
 import { Card, CardContent } from '@/components/ui/card';
-import EntityBadge from '@/components/brand/EntityBadge';
+import PageHeader from '@/components/layout/PageHeader';
 import SgiDashboard from '@/components/dashboard/SgiDashboard';
 import SgoDashboard from '@/components/dashboard/SgoDashboard';
 import MobileMoneySection from '@/components/wallet/MobileMoneySection';
@@ -40,17 +40,13 @@ export default function Home() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-blue">Tableau de bord</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Patrimoine total : <span className="font-semibold text-foreground">{formatXOF(totalAssets)}</span>
-          </p>
-        </div>
-        <EntityBadge entity="TRANSVERSE" />
-      </div>
+      <PageHeader
+        title="Tableau de bord"
+        subtitle={<>Patrimoine total : <span className="font-semibold text-foreground">{formatXOF(totalAssets)}</span></>}
+        entity="TRANSVERSE"
+      />
 
-      <div className="space-y-8">
+      <div className="space-y-6">
         <SgiDashboard portfolio={portfolio} positions={sgiPositions} orders={recentOrders} />
         <SgoDashboard portfolio={portfolio} positions={sgoPositions} subscriptions={recentSubs} />
       </div>

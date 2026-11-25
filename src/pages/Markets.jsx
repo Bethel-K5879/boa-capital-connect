@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { formatXOF, formatPercent, priceChangePct } from '@/lib/finance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import EntityBadge from '@/components/brand/EntityBadge';
+import PageHeader from '@/components/layout/PageHeader';
 import Logo from '@/components/brand/Logo';
 import OrderDialog from '@/components/markets/OrderDialog';
 import { Search, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
@@ -44,9 +44,13 @@ export default function Markets() {
     }
   }
 
-  const filtered = securities.filter(s =>
-    !search || s.symbol.toLowerCase().includes(search.toLowerCase()) || s.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return securities;
+    return securities.filter(s =>
+      s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)
+    );
+  }, [securities, search]);
 
   if (loading) {
     return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
@@ -54,18 +58,12 @@ export default function Markets() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-3">
-            <Logo variant="securities" size="sm" />
-            <h1 className="text-2xl font-bold text-brand-blue">SGI</h1>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Cotations · Devise XOF — touchez un titre pour consulter son cours
-          </p>
-        </div>
-        <EntityBadge entity="SGI" />
-      </div>
+      <PageHeader
+        logo={<Logo variant="securities" size="sm" />}
+        title="SGI"
+        subtitle="Cotations · Devise XOF — touchez un titre pour consulter son cours"
+        entity="SGI"
+      />
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

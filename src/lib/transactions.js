@@ -6,15 +6,11 @@
  */
 
 import { paymentMethodLabels } from '@/lib/payments';
+import { FUND_TYPE_LABELS } from '@/lib/fundCatalog';
 
 export const FUND_TYPES = ["MONETAIRE", "OBLIGATAIRE", "ACTIONS", "DIVERSIFIE"];
 
-export const fundTypeLabels = {
-  MONETAIRE: "Monétaire",
-  OBLIGATAIRE: "Obligataire",
-  ACTIONS: "Actions",
-  DIVERSIFIE: "Diversifié",
-};
+export const fundTypeLabels = FUND_TYPE_LABELS;
 
 const sideLabels = { ACHAT: "Achat", VENTE: "Vente" };
 const operationLabels = { SOUSCRIPTION: "Souscription", RACHAT: "Rachat" };

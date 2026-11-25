@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { formatXOF, formatDate } from '@/lib/finance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import EntityBadge from '@/components/brand/EntityBadge';
+import PageHeader from '@/components/layout/PageHeader';
 import StatusBadge from '@/components/brand/StatusBadge';
 import { FileClock } from 'lucide-react';
 
@@ -19,13 +19,11 @@ export default function MySubscriptions() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-blue">Mes souscriptions</h1>
-          <p className="text-sm text-muted-foreground mt-1">Historique des opérations OPCVM (souscriptions & rachats)</p>
-        </div>
-        <EntityBadge entity="SGO" />
-      </div>
+      <PageHeader
+        title="Mes souscriptions"
+        subtitle="Historique des opérations OPCVM (souscriptions & rachats)"
+        entity="SGO"
+      />
 
       <Card>
         <CardHeader><CardTitle className="text-base text-brand-blue">Historique des opérations</CardTitle></CardHeader>
@@ -54,11 +52,12 @@ export default function MySubscriptions() {
                 <tbody>
                   {subs.map((s) => (
                     <tr key={s.id} className="border-b border-border/60 hover:bg-muted/40">
-                      <td className="px-4 py-3 text-muted-foreground">{formatDate(s.created_date, true)}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 sm:px-4 py-3 text-muted-foreground text-xs sm:text-sm whitespace-nowrap">{formatDate(s.created_date, true)}</td>
+                      <td className="px-3 sm:px-4 py-3">
                         <span className={`text-xs font-bold px-2 py-0.5 rounded ${s.operation === "SOUSCRIPTION" ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700"}`}>
                           {s.operation === "SOUSCRIPTION" ? "Souscription" : "Rachat"}
                         </span>
+                        <p className="sm:hidden text-xs font-medium mt-1 truncate max-w-[120px]">{s.fund_name}</p>
                       </td>
                       <td className="px-4 py-3 hidden sm:table-cell">
                         <p className="font-medium text-xs">{s.fund_name}</p>

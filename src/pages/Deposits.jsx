@@ -3,6 +3,7 @@ import { usePortfolio } from '@/hooks/usePortfolio';
 import { formatXOF } from '@/lib/finance';
 import { Card, CardContent } from '@/components/ui/card';
 import EntityBadge from '@/components/brand/EntityBadge';
+import PageHeader from '@/components/layout/PageHeader';
 import MobileMoneySection from '@/components/wallet/MobileMoneySection';
 import { Wallet, Landmark } from 'lucide-react';
 
@@ -15,12 +16,10 @@ export default function Deposits() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-brand-blue">Dépôts & Retraits</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Encaissez vos fonds via Mobile Money et retirez vos espèces disponibles.
-        </p>
-      </div>
+      <PageHeader
+        title="Dépôts & Retraits"
+        subtitle="Encaissez vos fonds via Mobile Money et retirez vos espèces disponibles."
+      />
 
       <div className="grid grid-cols-2 gap-3">
         <Card>

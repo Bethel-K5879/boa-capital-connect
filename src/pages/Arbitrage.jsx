@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { usePortfolio } from '@/hooks/usePortfolio';
+import { loadFunds } from '@/lib/fundCatalog';
 import { formatXOF, uuidv4 } from '@/lib/finance';
 import { logAudit } from '@/lib/audit';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,8 +26,7 @@ export default function Arbitrage() {
   const [result, setResult] = useState(null);
 
   useEffect(() => {
-    base44.entities.Fund.filter({ is_active: true }, { sort: "name", limit: 100 })
-      .then(({ items }) => setFunds(items)).catch(() => {});
+    loadFunds().then(setFunds).catch(() => {});
   }, []);
 
   if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;

@@ -34,6 +34,16 @@ export default function SecurityDetail() {
       .catch(() => setLoading(false));
   }, [symbol, loadPosition]);
 
+  // Statut 404 pour les robots, une fois le chargement terminé
+  useEffect(() => {
+    if (loading || security) return;
+    const meta = document.createElement('meta');
+    meta.name = 'prerender-status-code';
+    meta.content = '404';
+    document.head.appendChild(meta);
+    return () => { document.head.removeChild(meta); };
+  }, [loading, security]);
+
   if (loading) {
     return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
   }

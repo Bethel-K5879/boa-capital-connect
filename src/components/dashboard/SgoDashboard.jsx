@@ -33,7 +33,7 @@ export default function SgoDashboard({ portfolio, positions, subscriptions }) {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <DashboardKpi label="Compte espèces SGO" value={formatXOF(cash)} icon={Wallet} tone="orange" />
         <DashboardKpi label="Valorisation OPCVM" value={formatXOF(valuation)} icon={Landmark} tone="orange" />
         <DashboardKpi label="Total SGO" value={formatXOF(cash + valuation)} icon={Briefcase} tone="orange" />
