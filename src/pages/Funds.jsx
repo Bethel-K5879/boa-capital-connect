@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatXOF, formatXOFShort, formatPercent } from '@/lib/finance';
+import { formatXOF, formatXOFShort, formatPercent, formatDate } from '@/lib/finance';
 import { loadFunds, FUND_TYPE_LABELS, VL_FREQUENCY_LABELS, SHARE_CLASS_LABELS } from '@/lib/fundCatalog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PageHeader from '@/components/layout/PageHeader';
+import PageLoader from '@/components/layout/PageLoader';
+import EmptyState from '@/components/layout/EmptyState';
 import Logo from '@/components/brand/Logo';
 import SrriBadge from '@/components/brand/SrriBadge';
 import { Search, Landmark, ChevronRight, Filter } from 'lucide-react';
@@ -33,9 +35,7 @@ export default function Funds() {
     });
   }, [funds, search, typeFilter]);
 
-  if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
-  }
+  if (loading) return <PageLoader />;
 
   return (
     <div className="space-y-6">
@@ -121,16 +121,8 @@ export default function Funds() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="py-16 text-center">
-          <Landmark className="w-12 h-12 mx-auto text-muted-foreground/40 mb-3" />
-          <p className="text-sm text-muted-foreground">Aucun fonds ne correspond à votre recherche.</p>
-        </div>
+        <EmptyState icon={Landmark} title="Aucun fonds ne correspond à votre recherche." hint="Ajustez le type de fonds ou le texte recherché." />
       )}
     </div>
   );
-}
-
-function formatDate(d) {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
 }

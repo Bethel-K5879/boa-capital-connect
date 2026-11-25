@@ -1,53 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation, Outlet } from 'react-router-dom';
-import { cn } from '@/lib/utils';
+import { useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
-import Logo from '@/components/brand/Logo';
-import EntityBadge from '@/components/brand/EntityBadge';
 import MobileHeader from '@/components/MobileHeader';
 import BottomNav from '@/components/BottomNav';
-import {
-  LayoutDashboard, TrendingUp, Wallet, Landmark, ArrowLeftRight,
-  FileClock, UserCog, Menu, X, ChevronRight, Bell, LogOut, History
-} from 'lucide-react';
-
-const navGroups = [
-  {
-    label: "Vue d'ensemble",
-    items: [
-      { to: "/", label: "Dashboard", icon: LayoutDashboard, entity: "TRANSVERSE" },
-    ],
-  },
-  {
-    label: "M1 — Securities (SGI)",
-    items: [
-      { to: "/markets", label: "SGI", icon: TrendingUp, entity: "SGI" },
-      { to: "/account", label: "Comptes & Espèces", icon: Wallet, entity: "SGI" },
-    ],
-  },
-  {
-    label: "M2 — Asset Management (SGO)",
-    items: [
-      { to: "/funds", label: "SGO", icon: Landmark, entity: "SGO" },
-      { to: "/my-subscriptions", label: "Mes souscriptions", icon: FileClock, entity: "SGO" },
-    ],
-  },
-  {
-    label: "M3 — Synergies",
-    items: [
-      { to: "/deposits", label: "Dépôts & retraits", icon: Wallet, entity: "TRANSVERSE" },
-      { to: "/arbitrage", label: "Passerelle d'arbitrage", icon: ArrowLeftRight, entity: "TRANSVERSE" },
-      { to: "/transactions", label: "Historique des transactions", icon: History, entity: "TRANSVERSE" },
-      { to: "/history", label: "Piste d'audit", icon: FileClock, entity: "TRANSVERSE" },
-    ],
-  },
-  {
-    label: "Paramètres",
-    items: [
-      { to: "/profile", label: "Profil & KYC", icon: UserCog, entity: "TRANSVERSE" },
-    ],
-  },
-];
+import SidebarNav from '@/components/layout/SidebarNav';
+import PageLoader from '@/components/layout/PageLoader';
+import { Menu, X, Bell } from 'lucide-react';
 
 export default function AppLayout() {
   const location = useLocation();
@@ -60,65 +18,14 @@ export default function AppLayout() {
 
   const initials = user?.full_name?.split(" ").map(s => s[0]).slice(0, 2).join("") || user?.email?.[0]?.toUpperCase() || "U";
 
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full">
-      {/* Logo — fond clair obligatoire (logos officiels illisibles sur fond sombre) */}
-      <div className="px-5 py-5 border-b border-border bg-card">
-        <Logo variant="connect" size="md" />
-        <p className="text-[10px] text-muted-foreground mt-2 px-1">
-          Plateforme unifiée SGI · SGO
-        </p>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto scrollbar-thin px-3 py-4 space-y-5 select-none">
-        {navGroups.map((group) => (
-          <div key={group.label}>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 px-2 mb-1.5">
-              {group.label}
-            </p>
-            <div className="space-y-0.5">
-              {group.items.map((item) => {
-                const active = location.pathname === item.to;
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={cn(
-                      "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm transition-all group",
-                      active
-                        ? "bg-brand-blue text-white font-medium shadow-sm"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    <Icon className={cn("w-4 h-4 shrink-0", active ? "text-white" : "text-muted-foreground group-hover:text-foreground")} />
-                    <span className="flex-1 truncate">{item.label}</span>
-                    {active && <ChevronRight className="w-3.5 h-3.5 text-white/70" />}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      {/* Footer — mentions */}
-      <div className="px-4 py-3 border-t border-border bg-card">
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
-          Agréé par l'AMF-UMOA. Conforme LCB-FT.
-          <br />
-          <span className="text-muted-foreground/60">Mentions légales</span>
-        </p>
-      </div>
-    </div>
-  );
+  // Barre latérale partagée entre le bureau et le tiroir mobile
+  const sidebar = <SidebarNav pathname={location.pathname} onNavigate={() => setMobileOpen(false)} />;
 
   return (
     <div className="min-h-[100dvh] bg-background flex">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 border-r border-border bg-sidebar">
-        <SidebarContent />
+        {sidebar}
       </aside>
 
       {/* Mobile sidebar */}
@@ -136,7 +43,7 @@ export default function AppLayout() {
               </button>
             </div>
             <div className="flex-1 min-h-0">
-              <SidebarContent />
+              {sidebar}
             </div>
           </aside>
         </>
@@ -184,9 +91,7 @@ export default function AppLayout() {
         {/* Page content */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
           <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-5 sm:py-6 pb-24 md:pb-6 animate-fade-in">
-            <React.Suspense
-              fallback={<div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>}
-            >
+            <React.Suspense fallback={<PageLoader />}>
               <Outlet />
             </React.Suspense>
           </div>

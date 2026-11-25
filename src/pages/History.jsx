@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PageHeader from '@/components/layout/PageHeader';
+import PageLoader from '@/components/layout/PageLoader';
+import EmptyState from '@/components/layout/EmptyState';
 import EntityBadge from '@/components/brand/EntityBadge';
 import { FileClock } from 'lucide-react';
 
@@ -77,12 +79,9 @@ export default function History() {
         <CardHeader><CardTitle className="text-base text-brand-blue">Journal des événements ({filtered.length})</CardTitle></CardHeader>
         <CardContent className="p-0">
           {loading ? (
-            <div className="py-10 text-center"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin mx-auto" /></div>
+            <PageLoader compact />
           ) : filtered.length === 0 ? (
-            <div className="py-12 text-center">
-              <FileClock className="w-10 h-10 mx-auto text-muted-foreground/40 mb-2" />
-              <p className="text-sm text-muted-foreground">Aucun événement enregistré.</p>
-            </div>
+            <EmptyState icon={FileClock} title="Aucun événement enregistré." hint="Modifiez les filtres pour élargir la recherche." />
           ) : (
             <>
               <div className="relative px-4 py-4">

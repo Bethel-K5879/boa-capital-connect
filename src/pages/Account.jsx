@@ -3,6 +3,8 @@ import { usePortfolio } from '@/hooks/usePortfolio';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PageHeader from '@/components/layout/PageHeader';
+import PageLoader from '@/components/layout/PageLoader';
+import EmptyState from '@/components/layout/EmptyState';
 import CashCard from '@/components/account/CashCard';
 import PositionsTable from '@/components/account/PositionsTable';
 import CashModal from '@/components/account/CashModal';
@@ -13,9 +15,7 @@ export default function Account() {
   const [showCashModal, setShowCashModal] = useState(false);
   const [cashEntity, setCashEntity] = useState("SGI");
 
-  if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
-  }
+  if (loading) return <PageLoader />;
 
   const sgiPositions = positions.filter((p) => p.legal_entity === "SGI");
   const sgoPositions = positions.filter((p) => p.legal_entity === "SGO");
@@ -57,10 +57,7 @@ export default function Account() {
             <CardHeader><CardTitle className="text-base text-brand-blue">Titres détenus — Tenue de compte-conservation</CardTitle></CardHeader>
             <CardContent className="p-0">
               {sgiPositions.length === 0 ? (
-                <div className="py-10 text-center">
-                  <Building2 className="w-10 h-10 mx-auto text-muted-foreground/40 mb-2" />
-                  <p className="text-sm text-muted-foreground">Aucune position titres. Passer un ordre depuis les Marchés BRVM.</p>
-                </div>
+                <EmptyState compact icon={Building2} title="Aucune position titres." hint="Passez un ordre depuis les Marchés BRVM." />
               ) : (
                 <PositionsTable positions={sgiPositions} />
               )}
@@ -73,10 +70,7 @@ export default function Account() {
             <CardHeader><CardTitle className="text-base text-brand-blue">Parts OPCVM détenues</CardTitle></CardHeader>
             <CardContent className="p-0">
               {sgoPositions.length === 0 ? (
-                <div className="py-10 text-center">
-                  <Coins className="w-10 h-10 mx-auto text-muted-foreground/40 mb-2" />
-                  <p className="text-sm text-muted-foreground">Aucune position OPCVM. Souscrire depuis le catalogue.</p>
-                </div>
+                <EmptyState compact icon={Coins} title="Aucune position OPCVM." hint="Souscrivez depuis le catalogue SGO." />
               ) : (
                 <PositionsTable positions={sgoPositions} />
               )}

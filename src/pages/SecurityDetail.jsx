@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { loadSecurityBySymbol } from '@/lib/securities';
 import { formatXOF, formatPercent, priceChangePct } from '@/lib/finance';
+import PageLoader from '@/components/layout/PageLoader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import EntityBadge from '@/components/brand/EntityBadge';
@@ -24,14 +26,18 @@ export default function SecurityDetail() {
     setPosition(items[0] || null);
   }, []);
 
+  // Le titre provient du cache partagé des cotations (aucune requête depuis la liste)
   useEffect(() => {
-    base44.entities.Security.filter({ symbol }, { limit: 1 })
-      .then(async ({ items }) => {
-        setSecurity(items[0] || null);
-        if (items[0]) await loadPosition(items[0].symbol);
-        setLoading(false);
+    let active = true;
+    loadSecurityBySymbol(symbol)
+      .then(async (found) => {
+        if (!active) return;
+        setSecurity(found || null);
+        if (found) await loadPosition(found.symbol);
+        if (active) setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [symbol, loadPosition]);
 
   // Statut 404 pour les robots, une fois le chargement terminé
@@ -44,9 +50,7 @@ export default function SecurityDetail() {
     return () => { document.head.removeChild(meta); };
   }, [loading, security]);
 
-  if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
-  }
+  if (loading) return <PageLoader />;
 
   if (!security) {
     return <div className="py-20 text-center text-muted-foreground">Titre introuvable.</div>;

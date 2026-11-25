@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, TrendingUp, Landmark, Wallet, UserCog } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { isNavActive } from '@/components/layout/SidebarNav';
 
 const TABS = [
   { to: "/", label: "Accueil", icon: LayoutDashboard },
@@ -19,7 +20,7 @@ export default function BottomNav() {
     >
       <div className="flex items-stretch justify-around h-14">
         {TABS.map((t) => {
-          const active = location.pathname === t.to;
+          const active = isNavActive(location.pathname, t.to);
           const Icon = t.icon;
           return (
             <Link

@@ -4,18 +4,17 @@ import { formatXOF } from '@/lib/finance';
 import { Card, CardContent } from '@/components/ui/card';
 import EntityBadge from '@/components/brand/EntityBadge';
 import PageHeader from '@/components/layout/PageHeader';
+import PageLoader from '@/components/layout/PageLoader';
 import MobileMoneySection from '@/components/wallet/MobileMoneySection';
 import { Wallet, Landmark } from 'lucide-react';
 
 export default function Deposits() {
   const { portfolio, loading, refresh } = usePortfolio();
 
-  if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
-  }
+  if (loading) return <PageLoader />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Dépôts & Retraits"
         subtitle="Encaissez vos fonds via Mobile Money et retirez vos espèces disponibles."

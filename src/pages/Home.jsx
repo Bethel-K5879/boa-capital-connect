@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { formatXOF } from '@/lib/finance';
 import { Card, CardContent } from '@/components/ui/card';
 import PageHeader from '@/components/layout/PageHeader';
+import PageLoader from '@/components/layout/PageLoader';
 import SgiDashboard from '@/components/dashboard/SgiDashboard';
 import SgoDashboard from '@/components/dashboard/SgoDashboard';
 import MobileMoneySection from '@/components/wallet/MobileMoneySection';
@@ -15,28 +16,35 @@ export default function Home() {
   const [recentOrders, setRecentOrders] = useState([]);
   const [recentSubs, setRecentSubs] = useState([]);
 
+  // Une seule vague de requêtes pour les activités récentes
   useEffect(() => {
-    base44.entities.Order.filter({}, { sort: "-transmitted_at", limit: 5 })
-      .then(({ items }) => setRecentOrders(items)).catch(() => {});
-    base44.entities.Subscription.filter({}, { sort: "-settlement_date", limit: 5 })
-      .then(({ items }) => setRecentSubs(items)).catch(() => {});
+    let active = true;
+    Promise.all([
+      base44.entities.Order.filter({}, { sort: "-transmitted_at", limit: 5 }),
+      base44.entities.Subscription.filter({}, { sort: "-settlement_date", limit: 5 }),
+    ])
+      .then(([ordersPage, subsPage]) => {
+        if (!active) return;
+        setRecentOrders(ordersPage.items);
+        setRecentSubs(subsPage.items);
+      })
+      .catch(() => {});
+    return () => { active = false; };
   }, []);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" />
-      </div>
-    );
-  }
+  // Répartition et total recalculés uniquement quand les données changent
+  const { sgiPositions, sgoPositions, totalAssets } = useMemo(() => {
+    const sgi = positions.filter((p) => p.legal_entity === "SGI");
+    const sgo = positions.filter((p) => p.legal_entity === "SGO");
+    const total =
+      (portfolio?.sgi_cash_balance || 0) +
+      (portfolio?.sgo_cash_balance || 0) +
+      sgi.reduce((s, p) => s + (p.valuation || 0), 0) +
+      sgo.reduce((s, p) => s + (p.valuation || 0), 0);
+    return { sgiPositions: sgi, sgoPositions: sgo, totalAssets: total };
+  }, [portfolio, positions]);
 
-  const sgiPositions = positions.filter((p) => p.legal_entity === "SGI");
-  const sgoPositions = positions.filter((p) => p.legal_entity === "SGO");
-  const totalAssets =
-    (portfolio?.sgi_cash_balance || 0) +
-    (portfolio?.sgo_cash_balance || 0) +
-    sgiPositions.reduce((s, p) => s + (p.valuation || 0), 0) +
-    sgoPositions.reduce((s, p) => s + (p.valuation || 0), 0);
+  if (loading) return <PageLoader />;
 
   return (
     <div className="space-y-6">

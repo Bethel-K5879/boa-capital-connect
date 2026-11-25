@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { base44 } from '@/api/base44Client';
+import { loadSecurities } from '@/lib/securities';
 import { formatXOF, formatPercent, priceChangePct } from '@/lib/finance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import PageHeader from '@/components/layout/PageHeader';
+import PageLoader from '@/components/layout/PageLoader';
 import Logo from '@/components/brand/Logo';
 import OrderDialog from '@/components/markets/OrderDialog';
 import { Search, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
@@ -17,32 +18,15 @@ export default function Markets() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
 
-  useEffect(() => { loadSecurities(); }, []);
-
-  async function loadSecurities() {
-    try {
-      const { items } = await base44.entities.Security.filter({ is_active: true }, { sort: "symbol", limit: 100 });
-      if (items.length === 0) {
-        // Seed with fictional data
-        const seed = [
-          { symbol: "ETITC_EX", name: "Établissement Titre Commerce [EXEMPLE]", sector: "Commerce", last_price: 12500, previous_close: 12200, day_high: 12700, day_low: 12100, volume: 45000 },
-          { symbol: "SBBC_EX", name: "Société Banque Commerce [EXEMPLE]", sector: "Banque", last_price: 8900, previous_close: 9100, day_high: 9150, day_low: 8800, volume: 120000 },
-          { symbol: "CIEC_EX", name: "Compagnie Énergie Cotée [EXEMPLE]", sector: "Énergie", last_price: 3400, previous_close: 3350, day_high: 3450, day_low: 3320, volume: 78000 },
-          { symbol: "AGRO_EX", name: "Groupe Agro-industriel [EXEMPLE]", sector: "Agro-industrie", last_price: 6700, previous_close: 6700, day_high: 6750, day_low: 6650, volume: 23000 },
-          { symbol: "TELCO_EX", name: "Télécommunications Cotées [EXEMPLE]", sector: "Télécoms", last_price: 15600, previous_close: 14800, day_high: 15800, day_low: 14700, volume: 95000 },
-          { symbol: "IMMO_EX", name: "Foncière Immobilière [EXEMPLE]", sector: "Immobilier", last_price: 22000, previous_close: 22100, day_high: 22300, day_low: 21900, volume: 12000 },
-          { symbol: "TRANS_EX", name: "Transport & Logistique [EXEMPLE]", sector: "Transport", last_price: 5400, previous_close: 5300, day_high: 5450, day_low: 5280, volume: 34000 },
-          { symbol: "PHARMA_EX", name: "Industrie Pharmaceutique [EXEMPLE]", sector: "Santé", last_price: 18900, previous_close: 18600, day_high: 19000, day_low: 18500, volume: 18000 },
-        ];
-        await base44.entities.Security.bulkCreate(seed);
-        setSecurities(seed);
-      } else {
-        setSecurities(items);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
+  // Cotations partagées avec la fiche titre : cache 60 s, une seule requête réseau
+  useEffect(() => {
+    let active = true;
+    loadSecurities()
+      .then((list) => { if (active) setSecurities(list); })
+      .catch(() => {})
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -52,9 +36,7 @@ export default function Markets() {
     );
   }, [securities, search]);
 
-  if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
-  }
+  if (loading) return <PageLoader />;
 
   return (
     <div className="space-y-6">
@@ -100,7 +82,7 @@ export default function Markets() {
                     const up = change > 0, down = change < 0;
                     return (
                       <tr
-                        key={s.id}
+                        key={s.id || s.symbol}
                         onClick={() => navigate(`/securities/${s.symbol}`)}
                         className="border-b border-border/60 hover:bg-muted/40 transition-colors cursor-pointer"
                       >

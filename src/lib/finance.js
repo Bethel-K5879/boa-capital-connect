@@ -3,10 +3,17 @@
  * Convention: montants XOF entiers (sans décimale), snake_case, UUID v4, ISO 8601 UTC.
  */
 
+// Formateurs instanciés une seule fois : Intl est coûteux à construire
+const XOF_FORMATTER = new Intl.NumberFormat("fr-FR");
+const DATE_FORMATTER = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+const DATETIME_FORMATTER = new Intl.DateTimeFormat("fr-FR", {
+  day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+});
+
 /** Formate un montant XOF avec séparateurs de milliers. */
 export function formatXOF(amount) {
   if (amount == null || isNaN(amount)) return "—";
-  return new Intl.NumberFormat("fr-FR").format(Math.round(amount)) + " FCFA";
+  return XOF_FORMATTER.format(Math.round(amount)) + " FCFA";
 }
 
 /** Formate un montant XOF court (K/M). */
@@ -39,9 +46,8 @@ export function formatPercent(value, digits = 2) {
 export function formatDate(iso, withTime = false) {
   if (!iso) return "—";
   const d = new Date(iso);
-  const opts = { day: "2-digit", month: "short", year: "numeric" };
-  if (withTime) { opts.hour = "2-digit"; opts.minute = "2-digit"; }
-  return d.toLocaleDateString("fr-FR", opts);
+  if (isNaN(d.getTime())) return "—";
+  return (withTime ? DATETIME_FORMATTER : DATE_FORMATTER).format(d);
 }
 
 /** Couleur sémantique hausse/baisse. */

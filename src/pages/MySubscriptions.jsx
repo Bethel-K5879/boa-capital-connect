@@ -3,6 +3,8 @@ import { base44 } from '@/api/base44Client';
 import { formatXOF, formatDate } from '@/lib/finance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import PageHeader from '@/components/layout/PageHeader';
+import PageLoader from '@/components/layout/PageLoader';
+import EmptyState from '@/components/layout/EmptyState';
 import StatusBadge from '@/components/brand/StatusBadge';
 import { FileClock } from 'lucide-react';
 
@@ -29,12 +31,9 @@ export default function MySubscriptions() {
         <CardHeader><CardTitle className="text-base text-brand-blue">Historique des opérations</CardTitle></CardHeader>
         <CardContent className="p-0">
           {loading ? (
-            <div className="py-10 text-center"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin mx-auto" /></div>
+            <PageLoader compact />
           ) : subs.length === 0 ? (
-            <div className="py-12 text-center">
-              <FileClock className="w-10 h-10 mx-auto text-muted-foreground/40 mb-2" />
-              <p className="text-sm text-muted-foreground">Aucune opération. Souscrivez depuis le catalogue OPCVM.</p>
-            </div>
+            <EmptyState icon={FileClock} title="Aucune opération." hint="Souscrivez depuis le catalogue OPCVM." />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">

@@ -5,6 +5,7 @@ import { usePortfolio } from '@/hooks/usePortfolio';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import PageHeader from '@/components/layout/PageHeader';
+import PageLoader from '@/components/layout/PageLoader';
 import SecurityCard from '@/components/profile/SecurityCard';
 import ComplianceRow from '@/components/profile/ComplianceRow';
 import KycDialog from '@/components/profile/KycDialog';
@@ -22,7 +23,7 @@ export default function Profile() {
     await base44.auth.logout("/login");
   }
 
-  if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="space-y-6">

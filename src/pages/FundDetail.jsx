@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { base44 } from '@/api/base44Client';
+import { loadFunds } from '@/lib/fundCatalog';
+import PageLoader from '@/components/layout/PageLoader';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,10 +21,15 @@ export default function FundDetail() {
   const [showSubModal, setShowSubModal] = useState(false);
   const [operation, setOperation] = useState("SOUSCRIPTION");
 
+  // Fonds lu depuis le catalogue en cache : ouverture instantanée depuis la liste
   useEffect(() => {
     let active = true;
-    base44.entities.Fund.get(id)
-      .then((f) => { if (active) { setFund(f); setLoading(false); } })
+    loadFunds()
+      .then((funds) => {
+        if (!active) return;
+        setFund(funds.find((f) => f.id === id) || null);
+        setLoading(false);
+      })
       .catch(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id]);
@@ -38,7 +44,7 @@ export default function FundDetail() {
     return () => { document.head.removeChild(meta); };
   }, [loading, fund]);
 
-  if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
+  if (loading) return <PageLoader />;
   if (!fund) return <div className="py-20 text-center text-muted-foreground">Fonds introuvable.</div>;
 
   return (

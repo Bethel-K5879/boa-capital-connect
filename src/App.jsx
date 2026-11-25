@@ -28,13 +28,10 @@ const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 import ProtectedRoute from '@/components/ProtectedRoute';
+import PageLoader from '@/components/layout/PageLoader';
 // Add page imports here
 
-const RouteFallback = () => (
-  <div className="flex items-center justify-center py-20">
-    <div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" />
-  </div>
-);
+const RouteFallback = () => <PageLoader />;
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError } = useAuth();
