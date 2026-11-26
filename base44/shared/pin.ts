@@ -56,25 +56,43 @@ export async function savePin(sr, uid, pin) {
   else await sr.entities.PinCredential.create({ owner_id: uid, ...data });
 }
 
-/** Vérifie le PIN : null si correct, sinon une erreur. Blocage temporaire après 5 essais erronés. */
+const lockedError = () => pinError(`PIN bloqué après trop d'essais. Réessayez dans ${LOCK_MINUTES} minutes.`, 423);
+
+/**
+ * Vérifie le PIN : null si correct, sinon une erreur. Blocage temporaire après 5 essais erronés.
+ * Chaque tentative réserve d'abord un essai par incrément atomique conditionnel (failed_attempts < 5),
+ * AVANT toute vérification : des requêtes simultanées ne peuvent donc jamais tester plus de 5 PIN.
+ */
 export async function checkPin(sr, uid, pin) {
-  const cred = await findCredential(sr, uid);
+  const Pin = sr.entities.PinCredential;
+  let cred = await findCredential(sr, uid);
   if (!cred) return pinError("Définissez d'abord votre PIN transactionnel dans Profil & Sécurité.");
-  if (cred.locked_until && new Date(cred.locked_until) > new Date()) {
-    return pinError(`PIN bloqué après trop d'essais. Réessayez dans ${LOCK_MINUTES} minutes.`, 423);
+
+  if (cred.locked_until) {
+    if (new Date(cred.locked_until) > new Date()) return lockedError();
+    // Blocage expiré : remise à zéro conditionnelle (une seule requête l'applique)
+    await Pin.updateMany({ id: cred.id, locked_until: cred.locked_until }, { $set: { failed_attempts: 0, locked_until: null } });
   }
+
+  // Réservation atomique d'un essai : refusée si les 5 essais sont déjà consommés
+  const claim = await Pin.updateMany(
+    { id: cred.id, $or: [{ failed_attempts: { $lt: MAX_ATTEMPTS } }, { failed_attempts: { $exists: false } }] },
+    { $inc: { failed_attempts: 1 } }
+  );
+  if (!claim?.updated) return lockedError();
 
   const ok = isValidPin(pin) && safeEqual(await hashPin(pin, cred.pin_salt), cred.pin_hash);
   if (ok) {
-    if (cred.failed_attempts) await sr.entities.PinCredential.update(cred.id, { failed_attempts: 0, locked_until: null });
+    await Pin.update(cred.id, { failed_attempts: 0, locked_until: null });
     return null;
   }
 
-  const attempts = (cred.failed_attempts || 0) + 1;
+  cred = await Pin.get(cred.id);
+  const attempts = cred.failed_attempts || MAX_ATTEMPTS;
   const locked = attempts >= MAX_ATTEMPTS;
-  await sr.entities.PinCredential.update(cred.id, locked
-    ? { failed_attempts: 0, locked_until: new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() }
-    : { failed_attempts: attempts });
+  if (locked) {
+    await Pin.update(cred.id, { locked_until: new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() });
+  }
   await audit(sr, uid, {
     entity_type: "PIN",
     entity_ref: cred.id,
