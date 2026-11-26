@@ -18,6 +18,7 @@ export default function AccountDeletion() {
       await base44.entities.Subscription.deleteMany({});
       await base44.entities.Arbitrage.deleteMany({});
       await base44.entities.Position.deleteMany({});
+      await base44.entities.CashMovement.deleteMany({});
       await base44.entities.Portfolio.deleteMany({});
       await base44.entities.AuditLog.deleteMany({});
       await base44.auth.logout("/login");

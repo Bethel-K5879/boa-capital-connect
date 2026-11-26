@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
-import { formatXOF, uuidv4 } from '@/lib/finance';
-import { logAudit } from '@/lib/audit';
+import { formatXOF } from '@/lib/finance';
+import { runOperation } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,27 +33,16 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
     if (submitting) return;
     setSubmitting(true);
     try {
-      if (!isDeposit && amt > balance) {
-        alert("Provision insuffisante pour ce retrait.");
-        return;
-      }
-      const ref = uuidv4();
-      const field = wallet === "SGI" ? "sgi_cash_balance" : "sgo_cash_balance";
-      const delta = isDeposit ? amt : -amt;
-
-      await base44.entities.Portfolio.update(portfolio.id, {
-        [field]: Math.max(0, balance + delta),
+      // Retrait : provision vérifiée et débit côté serveur. Dépôt : en attente de confirmation de l'opérateur.
+      const res = await runOperation("CASH", {
+        wallet,
+        direction,
+        amount: amt,
+        channel: "MOBILE_MONEY",
+        provider: provider.value,
+        phone,
       });
-
-      await logAudit({
-        entity_type: "CASH_MOVEMENT",
-        entity_ref: ref,
-        legal_entity: wallet,
-        action: isDeposit ? "CASH_IN" : "CASH_OUT",
-        details: `${isDeposit ? "Dépôt" : "Retrait"} ${formatXOF(amt)} via ${provider.label} (${phone}) — idempotency=${uuidv4()}`,
-      });
-
-      setResult({ ref });
+      setResult({ ref: res.ref });
       onDone?.();
     } catch (e) {
       alert("Erreur: " + e.message);
@@ -84,7 +72,8 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
               <Row label="Opérateur" value={provider.label} />
               <Row label="Numéro" value={phone} />
               <Row label="Montant" value={formatXOF(amt)} />
-              <Row label="Compte crédité" value={`Compte espèces ${wallet}`} />
+              <Row label={isDeposit ? "Compte à créditer" : "Compte débité"} value={`Compte espèces ${wallet}`} />
+              <Row label="Statut" value="En attente de confirmation" />
             </div>
             <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
               <Smartphone className="w-3.5 h-3.5 inline mr-1" />

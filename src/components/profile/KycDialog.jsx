@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { accountAction } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,10 +19,8 @@ export default function KycDialog({ portfolio, onClose, onDone }) {
   async function handleSubmit() {
     setSubmitting(true);
     try {
-      await base44.entities.Portfolio.update(portfolio.id, {
-        kyc_status: "VALIDE",
-        kyc_submitted_at: new Date().toISOString(),
-      });
+      // Soumission → statut EN_COURS posé côté serveur ; validation réservée à un administrateur
+      await accountAction("submit_kyc");
       await base44.auth.updateMe({ full_name: fullName || undefined });
       onDone();
     } catch (e) {

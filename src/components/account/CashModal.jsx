@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
-import { formatXOF, uuidv4 } from '@/lib/finance';
-import { logAudit } from '@/lib/audit';
+import { formatXOF } from '@/lib/finance';
+import { runOperation } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,31 +24,11 @@ export default function CashModal({ entity, portfolio, onClose, onDone }) {
   async function handleConfirm() {
     setSubmitting(true);
     try {
-      const ref = uuidv4();
-      const idemKey = uuidv4();
-      const field = isSgi ? "sgi_cash_balance" : "sgo_cash_balance";
-      const delta = direction === "CREDIT" ? amt : -amt;
-
-      // Pré-trade: contrôle provision pour retrait
-      if (direction === "DEBIT" && amt > balance) {
-        alert("Provision insuffisante pour ce retrait.");
-        setShowPin(false);
-        setSubmitting(false);
-        return;
+      // Retrait : provision vérifiée et débit côté serveur. Dépôt : crédité uniquement après confirmation.
+      await runOperation("CASH", { wallet: entity, direction, amount: amt, channel: source });
+      if (direction === "CREDIT") {
+        alert("Dépôt enregistré. Votre compte sera crédité dès la confirmation du paiement.");
       }
-
-      await base44.entities.Portfolio.update(portfolio.id, {
-        [field]: balance + delta,
-      });
-
-      await logAudit({
-        entity_type: "CASH_MOVEMENT",
-        entity_ref: ref,
-        legal_entity: entity,
-        action: direction === "CREDIT" ? "CASH_IN" : "CASH_OUT",
-        details: `${direction === "CREDIT" ? "Rechargement" : "Retrait"} ${formatXOF(amt)} via ${source} — idempotency=${idemKey}`,
-      });
-
       onDone();
     } catch (e) {
       alert("Erreur: " + e.message);

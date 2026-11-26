@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { loadFunds } from '@/lib/fundCatalog';
-import { formatXOF, uuidv4 } from '@/lib/finance';
-import { logAudit } from '@/lib/audit';
+import { formatXOF } from '@/lib/finance';
+import { runOperation } from '@/lib/operations';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,59 +42,14 @@ export default function Arbitrage() {
   async function handleConfirm() {
     setSubmitting(true);
     try {
-      const ref = uuidv4();
-      const idemKey = uuidv4();
-
-      // Pré-trade: contrôle provision
-      if (amt > sourceBalance) {
-        alert("Provision insuffisante sur le compte source.");
-        setShowPin(false);
-        setSubmitting(false);
-        return;
-      }
-
-      // Gestion des conflits d'intérêts (vérification tracée)
-      const arb = await base44.entities.Arbitrage.create({
-        arbitrage_ref: ref,
+      // Provision, statut et transfert des soldes appliqués côté serveur
+      const res = await runOperation("ARBITRAGE", {
         direction,
-        source_entity: sourceEntity,
-        destination_entity: destEntity,
-        fund_isin: isOpcvmToTitres ? funds.find(f => f.id === fundId)?.isin : null,
-        fund_name: isOpcvmToTitres ? funds.find(f => f.id === fundId)?.name : null,
+        fund_id: isOpcvmToTitres ? fundId : null,
         amount: amt,
-        status: "VALIDE_PRE_TRADE",
-        idempotency_key: idemKey,
-        pin_verified: true,
-        conflict_check_passed: true,
       });
-
-      await logAudit({
-        entity_type: "ARBITRAGE",
-        entity_ref: ref,
-        legal_entity: "TRANSVERSE",
-        action: "CREATE",
-        status_to: "VALIDE_PRE_TRADE",
-        details: `Arbitrage ${direction} ${formatXOF(amt)} — conflit d'intérêts vérifié`,
-      });
-
-      // Simulation: exécution
-      await base44.entities.Arbitrage.update(arb.id, { status: "EXECUTE" });
-      await logAudit({
-        entity_type: "ARBITRAGE",
-        entity_ref: ref,
-        legal_entity: "TRANSVERSE",
-        action: "EXECUTE",
-        status_from: "VALIDE_PRE_TRADE",
-        status_to: "EXECUTE",
-      });
-
-      // Mise à jour des soldes
-      const updates = isOpcvmToTitres
-        ? { sgo_cash_balance: sgoCash - amt, sgi_cash_balance: sgiCash + amt }
-        : { sgi_cash_balance: sgiCash - amt, sgo_cash_balance: sgoCash + amt };
-      await base44.entities.Portfolio.update(portfolio.id, updates);
-
-      setResult({ ref, status: "EXECUTE" });
+      refresh();
+      setResult({ ref: res.ref, status: res.status });
     } catch (e) {
       alert("Erreur: " + e.message);
     } finally {

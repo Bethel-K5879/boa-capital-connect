@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
-import { formatXOF, formatDate, uuidv4 } from '@/lib/finance';
-import { logAudit } from '@/lib/audit';
+import { formatXOF, formatDate } from '@/lib/finance';
+import { runOperation } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -45,105 +45,14 @@ export default function FundSubscriptionDialog({ fund, operation, portfolio, onC
   async function handleConfirm() {
     setSubmitting(true);
     try {
-      const ref = uuidv4();
-      const idemKey = uuidv4();
-
-      // Pré-trade: aucun montant fictif — provision espèces et parts réellement détenues
-      if (amt > sgoBalance) {
-        alert("Provision insuffisante sur le compte SGO. Effectuez un dépôt au préalable.");
-        setShowPin(false);
-        setSubmitting(false);
-        return;
-      }
-      if (!isSub && shares > positionQty) {
-        alert("Parts insuffisantes pour ce rachat.");
-        setShowPin(false);
-        setSubmitting(false);
-        return;
-      }
-
-      // Calcul date de règlement (cut-off + délai)
-      const settlementDate = new Date();
-      settlementDate.setDate(settlementDate.getDate() + (fund.settlement_delay_days || 2));
-
-      const sub = await base44.entities.Subscription.create({
-        subscription_ref: ref,
-        legal_entity: "SGO",
+      // Contrôles provision/parts, VL appliquée, solde et position : tout est calculé côté serveur
+      const res = await runOperation("SUBSCRIPTION", {
         fund_id: fund.id,
-        fund_isin: fund.isin,
-        fund_name: fund.name,
         operation,
         payment_method: paymentMethod,
         amount: amt,
-        shares: parseFloat(shares.toFixed(4)),
-        vl_applied: fund.vl,
-        status: "VALIDE_PRE_TRADE",
-        idempotency_key: idemKey,
-        pin_verified: true,
-        settlement_date: settlementDate.toISOString().split("T")[0],
       });
-
-      await logAudit({
-        entity_type: "SUBSCRIPTION",
-        entity_ref: ref,
-        legal_entity: "SGO",
-        action: "CREATE",
-        status_to: "VALIDE_PRE_TRADE",
-        details: `${operation} ${formatXOF(amt)} sur ${fund.isin} — ${shares.toFixed(4)} parts`,
-      });
-
-      // Simulation: transmission
-      await base44.entities.Subscription.update(sub.id, { status: "TRANSMIS" });
-      await logAudit({
-        entity_type: "SUBSCRIPTION",
-        entity_ref: ref,
-        legal_entity: "SGO",
-        action: "TRANSMIT",
-        status_from: "VALIDE_PRE_TRADE",
-        status_to: "TRANSMIS",
-      });
-
-      // Mise à jour du solde SGO
-      const delta = isSub ? -amt : amt;
-      await base44.entities.Portfolio.update(portfolio.id, {
-        sgo_cash_balance: Math.max(0, sgoBalance + delta),
-      });
-
-      // Création / mise à jour de la position
-      const { items: existing } = await base44.entities.Position.filter({ instrument_symbol: fund.isin, legal_entity: "SGO" }, { limit: 1 });
-      if (existing.length > 0) {
-        const pos = existing[0];
-        if (isSub) {
-          const newQty = pos.quantity + shares;
-          const newAvg = Math.round(((pos.average_cost * pos.quantity + amt) / newQty));
-          await base44.entities.Position.update(pos.id, {
-            quantity: parseFloat(newQty.toFixed(4)),
-            average_cost: newAvg,
-            current_price: fund.vl,
-            valuation: Math.round(newQty * fund.vl),
-          });
-        } else {
-          const newQty = Math.max(0, pos.quantity - shares);
-          await base44.entities.Position.update(pos.id, {
-            quantity: parseFloat(newQty.toFixed(4)),
-            current_price: fund.vl,
-            valuation: Math.round(newQty * fund.vl),
-          });
-        }
-      } else if (isSub) {
-        await base44.entities.Position.create({
-          instrument_type: "OPCVM",
-          legal_entity: "SGO",
-          instrument_symbol: fund.isin,
-          instrument_name: fund.name,
-          quantity: parseFloat(shares.toFixed(4)),
-          average_cost: fund.vl,
-          current_price: fund.vl,
-          valuation: amt,
-        });
-      }
-
-      setResult({ ref, shares, settlementDate: settlementDate.toISOString().split("T")[0] });
+      setResult({ ref: res.ref, shares: res.shares, settlementDate: res.settlementDate });
     } catch (e) {
       alert("Erreur: " + e.message);
     } finally {

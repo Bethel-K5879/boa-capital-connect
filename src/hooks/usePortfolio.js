@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { accountAction } from '@/lib/operations';
 
 /**
  * Hook central pour la gestion du portefeuille utilisateur.
@@ -13,29 +14,11 @@ let shared = null;
 let inflight = null;
 
 async function fetchPortfolioData() {
-  const [portfolioPage, positionsPage] = await Promise.all([
-    base44.entities.Portfolio.filter({}, { limit: 1 }),
+  // Le portefeuille est lu (et initialisé si besoin) côté serveur : aucun solde ni statut posé par le client
+  const [portfolio, positionsPage] = await Promise.all([
+    accountAction("get"),
     base44.entities.Position.filter({}, { sort: "-created_date", limit: 100 }),
   ]);
-
-  let portfolio = portfolioPage.items[0];
-  if (!portfolio) {
-    // Initialisation: aucun solde fictif — les espèces proviennent uniquement des dépôts enregistrés
-    portfolio = await base44.entities.Portfolio.create({
-      label: "Portefeuille principal",
-      sgi_cash_balance: 0,
-      sgo_cash_balance: 0,
-      kyc_status: "VALIDE",
-      pin_set: true,
-      two_fa_enabled: true,
-    });
-  } else if (portfolio.sgi_cash_balance === 5_000_000 && portfolio.sgo_cash_balance === 3_000_000) {
-    // Assainissement: soldes de démonstration hérités (aucun dépôt réel) → remis à zéro
-    portfolio = await base44.entities.Portfolio.update(portfolio.id, {
-      sgi_cash_balance: 0,
-      sgo_cash_balance: 0,
-    });
-  }
 
   return { portfolio, positions: positionsPage.items };
 }

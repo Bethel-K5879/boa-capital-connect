@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
-import { formatXOF, uuidv4 } from '@/lib/finance';
-import { logAudit } from '@/lib/audit';
+import { formatXOF } from '@/lib/finance';
+import { runOperation } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,78 +28,15 @@ export default function OrderDialog({ security, onClose }) {
     if (submitting) return;
     setSubmitting(true);
     try {
-      const ref = uuidv4();
-      const idemKey = uuidv4();
-      const qty = parseInt(quantity) || 0;
-      const lPrice = orderType === "MARCHE" ? null : parseInt(limitPrice) || null;
-      const execPrice = orderType === "MARCHE" ? security.last_price : (lPrice || security.last_price);
-      const estAmt = qty * execPrice;
-
-      // Pré-trade: récupération du portefeuille et contrôle provision/position
-      const { items: pfs } = await base44.entities.Portfolio.filter({}, { limit: 1 });
-      const pf = pfs[0];
-      if (!pf) throw new Error("Portefeuille introuvable");
-
-      if (side === "ACHAT" && estAmt > (pf.sgi_cash_balance || 0)) {
-        alert("Provision insuffisante sur le compte espèces SGI.");
-        return;
-      }
-
-      if (side === "VENTE") {
-        const { items: pos } = await base44.entities.Position.filter({ instrument_symbol: security.symbol, legal_entity: "SGI" }, { limit: 1 });
-        if (!pos[0] || pos[0].quantity < qty) {
-          alert("Position insuffisante pour la vente.");
-          return;
-        }
-      }
-
-      // Création de l'ordre — statut RECU
-      const order = await base44.entities.Order.create({
-        order_ref: ref, legal_entity: "SGI", account_id: "CT-DEMO-001",
-        instrument_symbol: security.symbol, instrument_name: security.name,
-        side, order_type: orderType, quantity: qty, limit_price: lPrice,
-        estimated_amount: estAmt, status: "VALIDE_PRE_TRADE",
-        idempotency_key: idemKey, pin_verified: true,
+      // Contrôles pré-trade, exécution, solde et position appliqués côté serveur
+      const res = await runOperation("ORDER", {
+        symbol: security.symbol,
+        side,
+        order_type: orderType,
+        quantity: parseInt(quantity) || 0,
+        limit_price: orderType === "MARCHE" ? null : parseInt(limitPrice) || null,
       });
-
-      await logAudit({ entity_type: "ORDER", entity_ref: ref, legal_entity: "SGI", action: "CREATE", status_to: "VALIDE_PRE_TRADE", details: `${side} ${qty} ${security.symbol} type=${orderType}` });
-
-      // Simulation: transmission puis exécution immédiate (démo)
-      await base44.entities.Order.update(order.id, { status: "EXECUTE", transmitted_at: new Date().toISOString() });
-      await logAudit({ entity_type: "ORDER", entity_ref: ref, legal_entity: "SGI", action: "EXECUTE", status_from: "VALIDE_PRE_TRADE", status_to: "EXECUTE" });
-
-      // Mise à jour du solde espèces SGI
-      const cashDelta = side === "ACHAT" ? -estAmt : estAmt;
-      await base44.entities.Portfolio.update(pf.id, { sgi_cash_balance: (pf.sgi_cash_balance || 0) + cashDelta });
-
-      // Mise à jour de la position
-      const { items: existing } = await base44.entities.Position.filter({ instrument_symbol: security.symbol, legal_entity: "SGI" }, { limit: 1 });
-      if (existing[0]) {
-        const pos = existing[0];
-        if (side === "ACHAT") {
-          const newQty = pos.quantity + qty;
-          const newAvg = Math.round(((pos.average_cost * pos.quantity + estAmt) / newQty));
-          await base44.entities.Position.update(pos.id, {
-            quantity: newQty, average_cost: newAvg, current_price: security.last_price,
-            valuation: Math.round(newQty * security.last_price),
-          });
-        } else {
-          const newQty = Math.max(0, pos.quantity - qty);
-          await base44.entities.Position.update(pos.id, {
-            quantity: newQty, current_price: security.last_price,
-            valuation: Math.round(newQty * security.last_price),
-          });
-        }
-      } else if (side === "ACHAT") {
-        await base44.entities.Position.create({
-          instrument_type: "ACTION", legal_entity: "SGI",
-          instrument_symbol: security.symbol, instrument_name: security.name,
-          quantity: qty, average_cost: execPrice, current_price: security.last_price,
-          valuation: Math.round(qty * security.last_price),
-        });
-      }
-
-      setResult({ status: "EXECUTE", ref });
+      setResult({ status: res.status, ref: res.ref });
     } catch (e) {
       setResult({ status: "ERROR", error: e.message });
     } finally {

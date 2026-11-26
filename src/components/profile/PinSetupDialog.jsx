@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { accountAction } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,10 +16,7 @@ export default function PinSetupDialog({ onClose, onDone }) {
     if (pin.length !== 4) { setError("Le PIN doit comporter 4 chiffres."); return; }
     if (pin !== confirm) { setError("Les PIN ne correspondent pas."); return; }
     try {
-      const { items } = await base44.entities.Portfolio.filter({}, { limit: 1 });
-      if (items[0]) {
-        await base44.entities.Portfolio.update(items[0].id, { pin_set: true });
-      }
+      await accountAction("set_pin");
       onDone();
     } catch (e) {
       alert("Erreur: " + e.message);
