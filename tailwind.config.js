@@ -90,6 +90,7 @@ module.exports = {
   			display: ['var(--font-display)'],
   			heading: ['var(--font-heading)'],
   			body: ['var(--font-body)'],
+  			numeric: ['var(--font-numeric)'],
   			mono: ['var(--font-mono)']
   		},
   		keyframes: {

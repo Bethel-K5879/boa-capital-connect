@@ -173,7 +173,7 @@ export default function OrderDialog({ security, onClose }) {
             {/* Price info */}
             <div className="flex items-center justify-between bg-muted/50 rounded-lg px-3 py-2.5">
               <span className="text-xs text-muted-foreground">Dernier cours</span>
-              <span className="font-semibold">{formatXOF(security.last_price)}</span>
+              <span className="tnum font-semibold">{formatXOF(security.last_price)}</span>
             </div>
 
             <div>

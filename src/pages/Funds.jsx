@@ -99,7 +99,7 @@ export default function Funds() {
 
               <div className="flex items-center justify-between pt-3 border-t border-border">
                 <SrriBadge srri={fund.srri} />
-                <span className="text-xs text-muted-foreground">AUM {formatXOFShort(fund.aum)}</span>
+                <span className="tnum text-xs text-muted-foreground">AUM {formatXOFShort(fund.aum)}</span>
               </div>
 
               {fund.share_class && (

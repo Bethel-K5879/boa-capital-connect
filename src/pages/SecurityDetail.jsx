@@ -91,7 +91,7 @@ export default function SecurityDetail() {
           <div className="flex items-end justify-between gap-4 flex-wrap">
             <div>
               <p className="text-xs text-muted-foreground uppercase tracking-wider">Dernier cours</p>
-              <p className="text-3xl font-bold mt-1">{formatXOF(security.last_price)}</p>
+              <p className="amount text-3xl mt-1">{formatXOF(security.last_price)}</p>
             </div>
             <span className={`tnum inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-semibold ${up ? "bg-brand-green-soft text-brand-green-text" : down ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}>
               {up ? <ArrowUpRight className="w-4 h-4" /> : down ? <ArrowDownRight className="w-4 h-4" /> : <Minus className="w-4 h-4" />}

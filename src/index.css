@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -50,9 +50,10 @@
     --chart-5: 0 53% 50%;
     --radius: 1rem;
 
-    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-    --font-heading: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-heading: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-body: 'Open Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-numeric: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     --sidebar-background: 219 79% 13%;
@@ -137,8 +138,14 @@
 
   h1, h2 {
     @apply font-display;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: -0.02em;
+  }
+
+  /* Tableaux : chiffres en Inter */
+  table {
+    font-family: var(--font-numeric);
+    font-variant-numeric: tabular-nums;
   }
 
   h3, h4, h5 {
@@ -159,12 +166,13 @@
   }
   /* Chiffres alignés pour tous les montants et tableaux */
   .tnum {
+    font-family: var(--font-numeric);
     font-variant-numeric: tabular-nums;
   }
-  /* Grands montants éditoriaux */
+  /* Grands montants (soldes, KPI) en Inter */
   .amount {
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-family: var(--font-numeric);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
     line-height: 1;

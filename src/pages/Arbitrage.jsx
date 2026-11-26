@@ -173,11 +173,11 @@ export default function Arbitrage() {
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-muted/50 rounded-lg p-3">
               <p className="text-xs text-muted-foreground">Compte source ({sourceEntity})</p>
-              <p className="text-lg font-bold text-foreground">{formatXOF(sourceBalance)}</p>
+              <p className="tnum text-lg font-bold text-foreground">{formatXOF(sourceBalance)}</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
               <p className="text-xs text-muted-foreground">Compte destination ({destEntity})</p>
-              <p className="text-lg font-bold text-foreground">{formatXOF(isOpcvmToTitres ? sgiCash : sgoCash)}</p>
+              <p className="tnum text-lg font-bold text-foreground">{formatXOF(isOpcvmToTitres ? sgiCash : sgoCash)}</p>
             </div>
           </div>
 
