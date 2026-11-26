@@ -1,0 +1,116 @@
+{
+  "name": "CashMovement",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "string",
+      "description": "Identifiant de l'utilisateur titulaire (pos\u00e9 par le serveur)"
+    },
+    "reference": {
+      "type": "string",
+      "description": "R\u00e9f\u00e9rence du mouvement (UUID v4)"
+    },
+    "legal_entity": {
+      "type": "string",
+      "enum": [
+        "SGI",
+        "SGO"
+      ],
+      "enumColors": [
+        "blue",
+        "green"
+      ]
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "CREDIT",
+        "DEBIT"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ]
+    },
+    "amount": {
+      "type": "integer",
+      "description": "Montant en XOF"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "MOBILE_MONEY",
+        "VIREMENT",
+        "MYBOA"
+      ]
+    },
+    "provider": {
+      "type": "string",
+      "description": "Op\u00e9rateur Mobile Money"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Num\u00e9ro Mobile Money"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "EN_ATTENTE",
+        "CONFIRME",
+        "REJETE"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "EN_ATTENTE",
+      "description": "Un d\u00e9p\u00f4t n'est cr\u00e9dit\u00e9 qu'une fois confirm\u00e9 c\u00f4t\u00e9 serveur"
+    }
+  },
+  "required": [
+    "owner_id",
+    "reference",
+    "legal_entity",
+    "direction",
+    "amount",
+    "channel",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

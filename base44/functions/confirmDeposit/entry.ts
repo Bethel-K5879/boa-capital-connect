@@ -1,0 +1,42 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { BALANCE_FIELDS, getOrCreatePortfolio, audit } from '../../shared/ledger.ts';
+
+/**
+ * Réservé aux administrateurs (en attendant le webhook de l'agrégateur Mobile Money) :
+ * confirme ou rejette un dépôt EN_ATTENTE. Seule une confirmation crédite le compte.
+ */
+export default async function(req: Request): Promise<Response> {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user) return Response.json({ error: 'Non authentifié' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Accès refusé' }, { status: 403 });
+
+    const { movement_id, decision } = await req.json().catch(() => ({}));
+    if (!movement_id || !['CONFIRME', 'REJETE'].includes(decision)) {
+      return Response.json({ error: 'movement_id et decision (CONFIRME | REJETE) requis' }, { status: 400 });
+    }
+
+    const sr = base44.asServiceRole;
+    const mv = await sr.entities.CashMovement.get(movement_id).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+    if (!mv) return Response.json({ error: 'Mouvement introuvable' }, { status: 404 });
+    if (mv.direction !== 'CREDIT' || mv.status !== 'EN_ATTENTE') {
+      return Response.json({ error: 'Ce mouvement n\'est pas un dépôt en attente' }, { status: 400 });
+    }
+
+    await sr.entities.CashMovement.update(mv.id, { status: decision });
+    if (decision === 'CONFIRME') {
+      const field = BALANCE_FIELDS[mv.legal_entity];
+      const pf = await getOrCreatePortfolio(sr, mv.owner_id);
+      await sr.entities.Portfolio.update(pf.id, { [field]: (pf[field] || 0) + mv.amount });
+    }
+    await audit(sr, mv.owner_id, {
+      entity_type: 'CASH_MOVEMENT', entity_ref: mv.reference, legal_entity: mv.legal_entity,
+      action: decision === 'CONFIRME' ? 'CASH_IN' : 'REJECT', status_from: 'EN_ATTENTE', status_to: decision,
+    });
+
+    return Response.json({ ok: true, status: decision });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}

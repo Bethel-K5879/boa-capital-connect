@@ -2,6 +2,10 @@
   "name": "Portfolio",
   "type": "object",
   "properties": {
+    "owner_id": {
+      "type": "string",
+      "description": "Identifiant de l'utilisateur titulaire (pos\u00e9 par le serveur)"
+    },
     "label": {
       "type": "string",
       "description": "Libell\u00e9 du portefeuille"
@@ -24,6 +28,12 @@
         "VALIDE",
         "REJETE"
       ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red"
+      ],
       "default": "NON_SOUMIS"
     },
     "kyc_submitted_at": {
@@ -45,12 +55,17 @@
   ],
   "rls": {
     "create": {
-      "created_by_id": "{{user.id}}"
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "read": {
       "$or": [
         {
           "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_id": "{{user.id}}"
         },
         {
           "user_condition": {
@@ -60,21 +75,17 @@
       ]
     },
     "update": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "$or": [
         {
           "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_id": "{{user.id}}"
         },
         {
           "user_condition": {

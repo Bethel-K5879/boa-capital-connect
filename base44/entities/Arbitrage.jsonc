@@ -2,6 +2,10 @@
   "name": "Arbitrage",
   "type": "object",
   "properties": {
+    "owner_id": {
+      "type": "string",
+      "description": "Identifiant de l'utilisateur (pos\u00e9 par le serveur)"
+    },
     "arbitrage_ref": {
       "type": "string",
       "description": "R\u00e9f\u00e9rence (UUID v4)"
@@ -49,6 +53,14 @@
         "REJETE",
         "ANNULE"
       ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "blue",
+        "green",
+        "red",
+        "gray"
+      ],
       "default": "RECU"
     },
     "idempotency_key": {
@@ -78,12 +90,17 @@
   ],
   "rls": {
     "create": {
-      "created_by_id": "{{user.id}}"
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "read": {
       "$or": [
         {
           "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_id": "{{user.id}}"
         },
         {
           "user_condition": {
@@ -93,21 +110,17 @@
       ]
     },
     "update": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "$or": [
         {
           "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_id": "{{user.id}}"
         },
         {
           "user_condition": {

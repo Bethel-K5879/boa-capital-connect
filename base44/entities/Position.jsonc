@@ -2,11 +2,19 @@
   "name": "Position",
   "type": "object",
   "properties": {
+    "owner_id": {
+      "type": "string",
+      "description": "Identifiant de l'utilisateur titulaire (pos\u00e9 par le serveur)"
+    },
     "instrument_type": {
       "type": "string",
       "enum": [
         "ACTION",
         "OPCVM"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
       ]
     },
     "legal_entity": {
@@ -14,6 +22,10 @@
       "enum": [
         "SGI",
         "SGO"
+      ],
+      "enumColors": [
+        "blue",
+        "green"
       ]
     },
     "instrument_symbol": {
@@ -49,12 +61,17 @@
   ],
   "rls": {
     "create": {
-      "created_by_id": "{{user.id}}"
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "read": {
       "$or": [
         {
           "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_id": "{{user.id}}"
         },
         {
           "user_condition": {
@@ -64,21 +81,17 @@
       ]
     },
     "update": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "$or": [
         {
           "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_id": "{{user.id}}"
         },
         {
           "user_condition": {

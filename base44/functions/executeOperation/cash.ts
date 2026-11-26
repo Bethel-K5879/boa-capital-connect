@@ -1,0 +1,46 @@
+import { BALANCE_FIELDS, fail, positiveInt, getOrCreatePortfolio, audit } from "../../shared/ledger.ts";
+
+const CHANNELS = ["MOBILE_MONEY", "VIREMENT", "MYBOA"];
+
+/**
+ * Mouvement espèces. Retrait : provision vérifiée et débit immédiat.
+ * Dépôt : enregistré EN_ATTENTE, jamais crédité sans confirmation serveur.
+ */
+export async function cashMovement(sr, uid, b) {
+  const field = BALANCE_FIELDS[b.wallet];
+  if (!field) return fail("Compte espèces invalide.");
+  if (!["CREDIT", "DEBIT"].includes(b.direction)) return fail("Sens du mouvement invalide.");
+  if (!CHANNELS.includes(b.channel)) return fail("Canal invalide.");
+  const amount = positiveInt(b.amount);
+  if (!amount) return fail("Montant invalide.");
+
+  const isDebit = b.direction === "DEBIT";
+  const pf = await getOrCreatePortfolio(sr, uid);
+  if (isDebit && amount > (pf[field] || 0)) return fail("Provision insuffisante pour ce retrait.");
+
+  const ref = crypto.randomUUID();
+  if (isDebit) await sr.entities.Portfolio.update(pf.id, { [field]: (pf[field] || 0) - amount });
+
+  await sr.entities.CashMovement.create({
+    owner_id: uid,
+    reference: ref,
+    legal_entity: b.wallet,
+    direction: b.direction,
+    amount,
+    channel: b.channel,
+    provider: String(b.provider || "").slice(0, 40),
+    phone: String(b.phone || "").replace(/\D/g, "").slice(0, 15),
+    status: "EN_ATTENTE",
+  });
+
+  await audit(sr, uid, {
+    entity_type: "CASH_MOVEMENT",
+    entity_ref: ref,
+    legal_entity: b.wallet,
+    action: isDebit ? "CASH_OUT" : "CASH_IN_REQUEST",
+    status_to: "EN_ATTENTE",
+    details: `${isDebit ? "Retrait" : "Demande de dépôt"} ${amount} XOF via ${b.channel}`,
+  });
+
+  return { ref, status: "EN_ATTENTE", credited: false };
+}
