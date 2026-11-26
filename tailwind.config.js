@@ -10,6 +10,11 @@ module.exports = {
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
+  		boxShadow: {
+  			card: '0 1px 2px rgba(11,31,68,.04), 0 8px 24px rgba(11,31,68,.06)',
+  			soft: '0 1px 2px rgba(11,31,68,.05)',
+  			hero: '0 18px 48px rgba(7,26,61,.28)'
+  		},
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
@@ -50,14 +55,18 @@ module.exports = {
   				'blue-soft': 'hsl(var(--brand-blue-soft))',
   				green: 'hsl(var(--brand-green))',
   				'green-soft': 'hsl(var(--brand-green-soft))',
+  				'green-text': 'hsl(var(--brand-green-text))',
+  				teal: 'hsl(var(--brand-teal))',
+  				'teal-soft': 'hsl(var(--brand-teal-soft))'
   			},
   			orange: {
   				DEFAULT: 'hsl(var(--accent-orange))',
-  				soft: 'hsl(var(--accent-orange-soft))',
+  				soft: 'hsl(var(--accent-orange-soft))'
   			},
   			semantic: {
-  				up: 'hsl(var(--semantic-up))',
-  				down: 'hsl(var(--semantic-down))',
+  				up: 'hsl(var(--brand-green-text))',
+  				down: 'hsl(var(--destructive))',
+  				warn: 'hsl(var(--accent-orange))'
   			},
   			chart: {
   				'1': 'hsl(var(--chart-1))',
@@ -78,9 +87,9 @@ module.exports = {
   			}
   		},
   		fontFamily: {
+  			display: ['var(--font-display)'],
   			heading: ['var(--font-heading)'],
   			body: ['var(--font-body)'],
-  			display: ['var(--font-display)'],
   			mono: ['var(--font-mono)']
   		},
   		keyframes: {
@@ -96,6 +105,10 @@ module.exports = {
   				from: { opacity: '0', transform: 'translateY(8px)' },
   				to: { opacity: '1', transform: 'translateY(0)' }
   			},
+  			rise: {
+  				from: { opacity: '0', transform: 'translateY(12px)' },
+  				to: { opacity: '1', transform: 'translateY(0)' }
+  			},
   			'slide-in': {
   				from: { transform: 'translateX(100%)' },
   				to: { transform: 'translateX(0)' }
@@ -104,7 +117,8 @@ module.exports = {
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
-  			'fade-in': 'fade-in 0.4s ease-out',
+  			'fade-in': 'fade-in 0.32s ease-out both',
+  			rise: 'rise 0.32s ease-out both',
   			'slide-in': 'slide-in 0.3s ease-out'
   		}
   	}

@@ -1,42 +1,106 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, TrendingUp, Landmark, Wallet, UserCog } from 'lucide-react';
+import {
+  LayoutDashboard, TrendingUp, Landmark, Wallet, MoreHorizontal,
+  ArrowLeftRight, FileClock, History, UserCog, ShieldCheck, Sun, Moon
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isNavActive } from '@/components/layout/SidebarNav';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { useTheme } from 'next-themes';
 
 const TABS = [
   { to: "/", label: "Accueil", icon: LayoutDashboard },
-  { to: "/markets", label: "SGI", icon: TrendingUp },
-  { to: "/funds", label: "SGO", icon: Landmark },
-  { to: "/deposits", label: "Dépôts", icon: Wallet },
-  { to: "/profile", label: "Profil", icon: UserCog },
+  { to: "/markets", label: "Marchés", icon: TrendingUp },
+  { to: "/funds", label: "Fonds", icon: Landmark },
+  { to: "/account", label: "Compte", icon: Wallet },
+];
+
+const MORE = [
+  { to: "/deposits", label: "Dépôts & retraits", icon: Wallet },
+  { to: "/my-subscriptions", label: "Mes souscriptions", icon: FileClock },
+  { to: "/arbitrage", label: "Arbitrage", icon: ArrowLeftRight },
+  { to: "/transactions", label: "Historique", icon: History },
+  { to: "/history", label: "Piste d'audit", icon: ShieldCheck },
+  { to: "/profile", label: "Profil & KYC", icon: UserCog },
 ];
 
 export default function BottomNav() {
   const location = useLocation();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+
+  const moreActive = MORE.some((m) => isNavActive(location.pathname, m.to));
+
   return (
-    <nav
-      className="md:hidden safe-area-bottom fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-sm border-t border-border select-none"
-    >
-      <div className="flex items-stretch justify-around h-14">
-        {TABS.map((t) => {
-          const active = isNavActive(location.pathname, t.to);
-          const Icon = t.icon;
-          return (
-            <Link
-              key={t.to}
-              to={t.to}
-              className={cn(
-                "flex flex-col items-center justify-center gap-0.5 flex-1 text-[10px] font-medium transition-colors",
-                active ? "text-brand-blue" : "text-muted-foreground"
-              )}
-            >
-              <Icon className="w-5 h-5" />
-              <span>{t.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+    <>
+      <nav className="safe-area-bottom fixed bottom-0 left-0 right-0 z-30 select-none border-t border-border bg-card/95 backdrop-blur-md md:hidden">
+        <div className="flex h-16 items-stretch justify-around">
+          {TABS.map((t) => {
+            const active = isNavActive(location.pathname, t.to);
+            const Icon = t.icon;
+            return (
+              <Link
+                key={t.to}
+                to={t.to}
+                className={cn(
+                  "relative flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
+                  active ? "text-brand-blue" : "text-muted-foreground"
+                )}
+              >
+                <Icon className="h-5 w-5" />
+                <span>{t.label}</span>
+                {active && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-brand-green" />}
+              </Link>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            className={cn(
+              "relative flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
+              moreActive ? "text-brand-blue" : "text-muted-foreground"
+            )}
+          >
+            <MoreHorizontal className="h-5 w-5" />
+            <span>Plus</span>
+            {moreActive && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-brand-green" />}
+          </button>
+        </div>
+      </nav>
+
+      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+        <SheetContent side="bottom" className="rounded-t-2xl">
+          <SheetHeader>
+            <SheetTitle className="font-display font-medium">Mon espace</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4 grid grid-cols-2 gap-2 pb-4">
+            {MORE.map((m) => {
+              const Icon = m.icon;
+              return (
+                <Link
+                  key={m.to}
+                  to={m.to}
+                  onClick={() => setMoreOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-3 text-[13px] font-medium transition-colors hover:bg-muted"
+                >
+                  <Icon className="h-4 w-4 text-brand-blue" />
+                  <span className="truncate">{m.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            className="flex w-full items-center gap-2.5 rounded-xl border border-border px-3 py-3 text-[13px] font-medium text-muted-foreground"
+          >
+            {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {resolvedTheme === "dark" ? "Passer en thème clair" : "Passer en thème sombre"}
+          </button>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

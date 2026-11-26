@@ -21,7 +21,7 @@ export default function FundVlChart({ fund }) {
 
   return (
     <Card className="lg:col-span-2">
-      <CardHeader><CardTitle className="text-base text-brand-blue">Évolution de la VL (12 mois)</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Évolution de la VL (12 mois)</CardTitle></CardHeader>
       <CardContent>
         <div className="h-56 sm:h-64">
           <ResponsiveContainer width="100%" height="100%">

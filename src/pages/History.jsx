@@ -76,7 +76,7 @@ export default function History() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base text-brand-blue">Journal des événements ({filtered.length})</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Journal des événements ({filtered.length})</CardTitle></CardHeader>
         <CardContent className="p-0">
           {loading ? (
             <PageLoader compact />

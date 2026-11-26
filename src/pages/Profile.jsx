@@ -35,7 +35,7 @@ export default function Profile() {
       {/* User card */}
       <Card>
         <CardContent className="p-4 sm:p-5 flex items-center gap-4">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full brand-gradient flex items-center justify-center text-white text-lg sm:text-xl font-bold shrink-0">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-blue-deep text-lg font-semibold text-white sm:h-16 sm:w-16 sm:text-xl">
             {user?.full_name?.split(" ").map(s => s[0]).slice(0, 2).join("") || "U"}
           </div>
           <div className="min-w-0">
@@ -76,7 +76,7 @@ export default function Profile() {
 
       {/* Compliance info */}
       <Card>
-        <CardHeader><CardTitle className="text-base text-brand-blue">Conformité & Sécurité</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Conformité & Sécurité</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <ComplianceRow icon={ShieldCheck} text="TLS 1.3 — chiffrement de bout en bout" verified />
           <ComplianceRow icon={KeyRound} text="Clés d'idempotence — anti-rejeu sur toute opération financière" verified />

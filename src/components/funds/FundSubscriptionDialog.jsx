@@ -161,8 +161,8 @@ export default function FundSubscriptionDialog({ fund, operation, portfolio, onC
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="flex items-center justify-center py-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center">
-                <ShieldCheck className="w-8 h-8 text-emerald-600" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-green-soft">
+                <ShieldCheck className="h-8 w-8 text-brand-green-text" />
               </div>
             </div>
             <div className="space-y-2 text-sm">

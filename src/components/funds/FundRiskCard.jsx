@@ -7,7 +7,7 @@ import { FUND_TYPE_LABELS, VL_FREQUENCY_LABELS, SHARE_CLASS_LABELS } from '@/lib
 export default function FundRiskCard({ fund }) {
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base text-brand-blue">Profil de risque</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Profil de risque</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         <div>
           <p className="text-xs text-muted-foreground mb-2">Indicateur de synthèse de risque (SRRI)</p>

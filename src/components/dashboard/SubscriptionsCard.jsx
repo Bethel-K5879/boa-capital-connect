@@ -1,42 +1,57 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import StatusBadge from '@/components/brand/StatusBadge';
+import EntityBadge from '@/components/brand/EntityBadge';
 import { formatXOF, formatDate } from '@/lib/finance';
 import { paymentMethodLabels } from '@/lib/payments';
+import { cn } from '@/lib/utils';
 
 export default function SubscriptionsCard({ subscriptions }) {
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between">
-        <CardTitle className="text-base text-brand-blue">Souscriptions récentes (SGO)</CardTitle>
-        <Link to="/my-subscriptions">
-          <Button variant="ghost" size="sm" className="text-xs">Voir tout</Button>
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-card">
+      <div className="flex items-center justify-between gap-3 px-5 py-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <h3 className="truncate text-[0.9375rem] font-semibold">Souscriptions récentes</h3>
+          <EntityBadge entity="SGO" />
+        </div>
+        <Link to="/my-subscriptions" className="shrink-0 text-xs font-medium text-brand-blue hover:underline">
+          Tout voir
         </Link>
-      </CardHeader>
-      <CardContent>
-        {subscriptions.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">Aucune souscription enregistrée</p>
-        ) : (
-          <div className="space-y-3">
-            {subscriptions.map((s) => (
-              <div key={s.id} className="flex items-center justify-between gap-3 text-sm">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className={`text-xs font-bold px-1.5 py-0.5 rounded shrink-0 ${s.operation === "SOUSCRIPTION" ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700"}`}>
-                    {s.operation === "SOUSCRIPTION" ? "SOUS" : "RACH"}
-                  </span>
-                  <span className="font-medium truncate">{s.fund_name}</span>
-                  <span className="text-xs text-muted-foreground shrink-0 hidden sm:inline">{formatXOF(s.amount)}</span>
-                  <span className="text-xs text-muted-foreground shrink-0 hidden md:inline">{paymentMethodLabels[s.payment_method] || "—"}</span>
-                  <span className="text-xs text-muted-foreground shrink-0 hidden lg:inline">{formatDate(s.settlement_date)}</span>
+      </div>
+
+      {subscriptions.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-1 border-t border-border/70 px-6 py-12 text-center">
+          <p className="text-sm font-medium">Aucune souscription</p>
+          <p className="text-xs text-muted-foreground">Vos opérations OPCVM apparaîtront ici.</p>
+        </div>
+      ) : (
+        <div className="divide-y divide-border/70 border-t border-border/70">
+          {subscriptions.map((s) => (
+            <div key={s.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                    s.operation === "SOUSCRIPTION"
+                      ? "bg-brand-teal-soft text-brand-teal"
+                      : "bg-orange-soft text-orange"
+                  )}
+                >
+                  {s.operation === "SOUSCRIPTION" ? "SOUS" : "RACH"}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{s.fund_name}</p>
+                  <p className="tnum truncate text-[11px] text-muted-foreground">
+                    {formatXOF(s.amount)} · {paymentMethodLabels[s.payment_method] || "—"} ·{" "}
+                    {formatDate(s.settlement_date)}
+                  </p>
                 </div>
-                <StatusBadge status={s.status} />
               </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+              <StatusBadge status={s.status} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

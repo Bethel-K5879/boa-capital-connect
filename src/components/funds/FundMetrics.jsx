@@ -7,8 +7,8 @@ export default function FundMetrics({ fund }) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <MetricCard label="Valeur liquidative" value={formatXOF(fund.vl)} sub={`Au ${formatDate(fund.vl_date)}`} />
-      <MetricCard label="Performance YTD" value={formatPercent(fund.performance_ytd)} valueClass={fund.performance_ytd >= 0 ? "text-emerald-600" : "text-red-600"} />
-      <MetricCard label="Performance 1 an" value={formatPercent(fund.performance_1y)} valueClass={fund.performance_1y >= 0 ? "text-emerald-600" : "text-red-600"} />
+      <MetricCard label="Performance YTD" value={formatPercent(fund.performance_ytd)} valueClass={fund.performance_ytd >= 0 ? "text-brand-green-text" : "text-destructive"} />
+      <MetricCard label="Performance 1 an" value={formatPercent(fund.performance_1y)} valueClass={fund.performance_1y >= 0 ? "text-brand-green-text" : "text-destructive"} />
       <MetricCard label="Actifs sous gestion" value={formatXOF(fund.aum)} />
     </div>
   );

@@ -27,7 +27,7 @@ export default function Deposits() {
               <EntityBadge entity="SGI" />
               <Wallet className="w-4 h-4 text-brand-blue" />
             </div>
-            <p className="text-base sm:text-xl font-bold break-words">{formatXOF(portfolio?.sgi_cash_balance || 0)}</p>
+            <p className="amount mt-1 text-xl break-words">{formatXOF(portfolio?.sgi_cash_balance || 0)}</p>
             <p className="text-[11px] text-muted-foreground">Compte espèces</p>
           </CardContent>
         </Card>
@@ -35,9 +35,9 @@ export default function Deposits() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-2">
               <EntityBadge entity="SGO" />
-              <Landmark className="w-4 h-4 text-brand-green" />
+              <Landmark className="w-4 h-4 text-brand-teal" />
             </div>
-            <p className="text-base sm:text-xl font-bold break-words">{formatXOF(portfolio?.sgo_cash_balance || 0)}</p>
+            <p className="amount mt-1 text-xl break-words">{formatXOF(portfolio?.sgo_cash_balance || 0)}</p>
             <p className="text-[11px] text-muted-foreground">Compte espèces</p>
           </CardContent>
         </Card>

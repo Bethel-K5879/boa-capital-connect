@@ -1,21 +1,22 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Menu } from 'lucide-react';
+import Logo from '@/components/brand/Logo';
 
 const ROOT_TITLES = {
   "/": "Tableau de bord",
-  "/markets": "SGI",
-  "/funds": "SGO",
-  "/account": "Comptes & Espèces",
-  "/deposits": "Dépôts & Retraits",
+  "/markets": "Marchés",
+  "/funds": "Fonds",
+  "/account": "Compte",
+  "/deposits": "Dépôts & retraits",
   "/my-subscriptions": "Mes souscriptions",
-  "/arbitrage": "Passerelle d'arbitrage",
-  "/transactions": "Transactions",
+  "/arbitrage": "Arbitrage",
+  "/transactions": "Historique",
   "/history": "Piste d'audit",
-  "/profile": "Profil & Sécurité",
+  "/profile": "Profil",
 };
 
-export default function MobileHeader({ onOpenMenu }) {
+export default function MobileHeader({ onOpenMenu, user }) {
   const navigate = useNavigate();
   const location = useLocation();
   const isRoot = Object.prototype.hasOwnProperty.call(ROOT_TITLES, location.pathname);
@@ -27,30 +28,45 @@ export default function MobileHeader({ onOpenMenu }) {
     else title = "BOA Capital";
   }
 
+  const initials =
+    user?.full_name?.split(" ").map((s) => s[0]).slice(0, 2).join("") ||
+    user?.email?.[0]?.toUpperCase() ||
+    "U";
+
   return (
-    <header
-      className="md:hidden safe-area-top sticky top-0 z-30 bg-card/95 backdrop-blur-sm border-b border-border select-none"
-    >
-      <div className="h-14 flex items-center justify-between gap-2 px-3">
-        <div className="flex items-center gap-1 min-w-0">
+    <header className="safe-area-top sticky top-0 z-30 select-none bg-background/85 backdrop-blur-md md:hidden">
+      <div className="flex h-14 items-center justify-between gap-2 px-4">
+        <div className="flex min-w-0 items-center gap-1">
           {!isRoot && (
             <button
               onClick={() => navigate(-1)}
-              className="p-2 -ml-2 rounded-lg hover:bg-muted active:scale-95 transition flex items-center justify-center"
+              className="-ml-2 flex items-center justify-center rounded-lg p-2 transition active:scale-95 hover:bg-muted"
               aria-label="Retour"
             >
-              <ArrowLeft className="w-5 h-5 text-brand-blue" />
+              <ArrowLeft className="h-5 w-5 text-brand-blue" />
             </button>
           )}
-          <h1 className="text-base font-semibold text-brand-blue truncate">{title}</h1>
+          {isRoot ? (
+            <div className="rounded-lg bg-white px-2 py-1">
+              <Logo variant="connect" size="sm" />
+            </div>
+          ) : (
+            <h1 className="truncate font-display text-lg font-medium text-foreground">{title}</h1>
+          )}
         </div>
-        <button
-          onClick={onOpenMenu}
-          className="p-2 -mr-2 rounded-lg hover:bg-muted active:scale-95 transition flex items-center justify-center shrink-0"
-          aria-label="Ouvrir le menu"
-        >
-          <Menu className="w-5 h-5 text-brand-blue" />
-        </button>
+
+        <div className="flex shrink-0 items-center gap-1">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-blue-deep text-[11px] font-semibold text-white">
+            {initials}
+          </div>
+          <button
+            onClick={onOpenMenu}
+            className="-mr-2 flex items-center justify-center rounded-lg p-2 transition active:scale-95 hover:bg-muted"
+            aria-label="Ouvrir le menu"
+          >
+            <Menu className="h-5 w-5 text-foreground" />
+          </button>
+        </div>
       </div>
     </header>
   );

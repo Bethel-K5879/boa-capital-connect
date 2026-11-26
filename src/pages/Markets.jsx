@@ -61,13 +61,13 @@ export default function Markets() {
         {/* Table */}
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base text-brand-blue">Liste des instruments</CardTitle>
+            <CardTitle className="text-[0.9375rem] font-semibold text-foreground">Liste des instruments</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border text-xs text-muted-foreground uppercase">
+                  <tr className="bg-muted/60 text-[0.6875rem] uppercase tracking-[0.06em] text-muted-foreground">
                     <th className="text-left font-medium px-4 py-2.5">Symbole</th>
                     <th className="text-left font-medium px-4 py-2.5 hidden sm:table-cell">Secteur</th>
                     <th className="text-right font-medium px-4 py-2.5">Dernier</th>
@@ -84,18 +84,18 @@ export default function Markets() {
                       <tr
                         key={s.id || s.symbol}
                         onClick={() => navigate(`/securities/${s.symbol}`)}
-                        className="border-b border-border/60 hover:bg-muted/40 transition-colors cursor-pointer"
+                        className="cursor-pointer border-b border-border/70 transition-colors hover:bg-muted/50"
                       >
                         <td className="px-4 py-3">
-                          <p className="font-semibold text-foreground">{s.symbol}</p>
+                          <p className="text-sm font-semibold text-brand-blue">{s.symbol}</p>
                           <p className="text-xs text-muted-foreground truncate max-w-[200px]">{s.name}</p>
                         </td>
                         <td className="px-4 py-3 hidden sm:table-cell">
                           <span className="text-xs text-muted-foreground">{s.sector}</span>
                         </td>
-                        <td className="px-4 py-3 text-right font-medium">{formatXOF(s.last_price)}</td>
+                        <td className="tnum px-4 py-3 text-right font-medium">{formatXOF(s.last_price)}</td>
                         <td className="px-4 py-3 text-right">
-                          <span className={`inline-flex items-center gap-0.5 text-xs font-medium ${up ? "text-emerald-600" : down ? "text-red-600" : "text-muted-foreground"}`}>
+                          <span className={`tnum inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${up ? "bg-brand-green-soft text-brand-green-text" : down ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}>
                             {up ? <ArrowUpRight className="w-3 h-3" /> : down ? <ArrowDownRight className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
                             {formatPercent(change)}
                           </span>
@@ -122,18 +122,18 @@ export default function Markets() {
         {/* Info panel */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base text-brand-blue">Informations marché</CardTitle>
+            <CardTitle className="text-[0.9375rem] font-semibold text-foreground">Informations marché</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
-            <div className="bg-muted/50 rounded-lg p-3">
+            <div className="rounded-xl bg-muted p-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Mode de cotation</p>
               <p className="text-sm">Différé</p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3">
+            <div className="rounded-xl bg-muted p-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Place</p>
               <p className="text-sm">BRVM · DC/BR · Devise XOF</p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3">
+            <div className="rounded-xl bg-muted p-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Types d'ordres</p>
               <p className="text-sm">Marché, Limite, À seuil, À plage</p>
             </div>

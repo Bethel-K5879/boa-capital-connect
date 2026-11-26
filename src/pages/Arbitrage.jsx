@@ -116,8 +116,8 @@ export default function Arbitrage() {
         </div>
         <Card>
           <CardContent className="p-8 text-center">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
-              <ShieldCheck className="w-8 h-8 text-emerald-600" />
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-green-soft">
+              <ShieldCheck className="h-8 w-8 text-brand-green-text" />
             </div>
             <h2 className="text-lg font-semibold text-brand-blue mb-2">Arbitrage exécuté</h2>
             <p className="text-sm text-muted-foreground mb-4">Référence: <span className="font-mono">{result.ref}</span></p>
@@ -139,7 +139,7 @@ export default function Arbitrage() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base text-brand-blue">Nouvel arbitrage</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Nouvel arbitrage</CardTitle></CardHeader>
         <CardContent className="space-y-5">
           {/* Direction selector */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

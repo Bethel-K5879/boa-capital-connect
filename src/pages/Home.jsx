@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { usePortfolio } from '@/hooks/usePortfolio';
-import { formatXOF } from '@/lib/finance';
-import { Card, CardContent } from '@/components/ui/card';
 import PageHeader from '@/components/layout/PageHeader';
 import PageLoader from '@/components/layout/PageLoader';
-import SgiDashboard from '@/components/dashboard/SgiDashboard';
-import SgoDashboard from '@/components/dashboard/SgoDashboard';
+import PatrimoineHero from '@/components/dashboard/PatrimoineHero';
+import CashBalanceCard from '@/components/dashboard/CashBalanceCard';
+import QuickActions from '@/components/dashboard/QuickActions';
+import PositionsList from '@/components/dashboard/PositionsList';
+import OrdersCard from '@/components/dashboard/OrdersCard';
+import SubscriptionsCard from '@/components/dashboard/SubscriptionsCard';
 import MobileMoneySection from '@/components/wallet/MobileMoneySection';
-import { ArrowLeftRight, ShieldCheck, ChevronRight } from 'lucide-react';
 
 export default function Home() {
   const { portfolio, positions, loading, refresh } = usePortfolio();
@@ -33,56 +33,78 @@ export default function Home() {
   }, []);
 
   // Répartition et total recalculés uniquement quand les données changent
-  const { sgiPositions, sgoPositions, totalAssets } = useMemo(() => {
+  const { sgiPositions, sgoPositions, totals } = useMemo(() => {
     const sgi = positions.filter((p) => p.legal_entity === "SGI");
     const sgo = positions.filter((p) => p.legal_entity === "SGO");
-    const total =
-      (portfolio?.sgi_cash_balance || 0) +
-      (portfolio?.sgo_cash_balance || 0) +
-      sgi.reduce((s, p) => s + (p.valuation || 0), 0) +
-      sgo.reduce((s, p) => s + (p.valuation || 0), 0);
-    return { sgiPositions: sgi, sgoPositions: sgo, totalAssets: total };
+    const sgiValue = sgi.reduce((s, p) => s + (p.valuation || 0), 0);
+    const sgoValue = sgo.reduce((s, p) => s + (p.valuation || 0), 0);
+    const cash = (portfolio?.sgi_cash_balance || 0) + (portfolio?.sgo_cash_balance || 0);
+    return {
+      sgiPositions: sgi,
+      sgoPositions: sgo,
+      totals: { sgiValue, sgoValue, cash, total: sgiValue + sgoValue + cash },
+    };
   }, [portfolio, positions]);
 
   if (loading) return <PageLoader />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-7">
       <PageHeader
         title="Tableau de bord"
-        subtitle={<>Patrimoine total : <span className="font-semibold text-foreground">{formatXOF(totalAssets)}</span></>}
+        subtitle="Vue consolidée de vos comptes Securities et Asset Management"
         entity="TRANSVERSE"
       />
 
-      <div className="space-y-6">
-        <SgiDashboard portfolio={portfolio} positions={sgiPositions} orders={recentOrders} />
-        <SgoDashboard portfolio={portfolio} positions={sgoPositions} subscriptions={recentSubs} />
+      <PatrimoineHero
+        total={totals.total}
+        sgiValue={totals.sgiValue}
+        sgoValue={totals.sgoValue}
+        cash={totals.cash}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <CashBalanceCard
+          entity="SGI"
+          label="Solde espèces SGI"
+          balance={portfolio?.sgi_cash_balance || 0}
+        />
+        <CashBalanceCard
+          entity="SGO"
+          label="Solde espèces SGO"
+          balance={portfolio?.sgo_cash_balance || 0}
+        />
       </div>
 
-      {/* Actions transverses */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <QuickAction to="/arbitrage" label="Passerelle d'arbitrage SGI ↔ SGO" icon={ArrowLeftRight} />
-        <QuickAction to="/profile" label="Sécurité, PIN & KYC" icon={ShieldCheck} />
+      <QuickActions />
+
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <PositionsList
+            title="Positions actions"
+            entity="SGI"
+            positions={sgiPositions}
+            emptyText="Aucun titre en portefeuille. Passez un ordre sur la BRVM."
+            footerTo="/account"
+          />
+        </div>
+        <div className="lg:col-span-5">
+          <PositionsList
+            title="Positions OPCVM"
+            entity="SGO"
+            positions={sgoPositions}
+            emptyText="Aucun fonds en portefeuille. Souscrivez depuis le catalogue OPCVM."
+            footerTo="/account"
+          />
+        </div>
       </div>
 
-      {/* Dépôts & retraits Mobile Money */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <OrdersCard orders={recentOrders} />
+        <SubscriptionsCard subscriptions={recentSubs} />
+      </div>
+
       <MobileMoneySection portfolio={portfolio} onDone={refresh} />
     </div>
-  );
-}
-
-function QuickAction({ to, label, icon: Icon }) {
-  return (
-    <Link to={to}>
-      <Card className="hover:border-brand-blue/40 hover:shadow-md transition-all cursor-pointer group h-full">
-        <CardContent className="p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-muted text-muted-foreground">
-            <Icon className="w-5 h-5" />
-          </div>
-          <span className="text-sm font-medium flex-1">{label}</span>
-          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-brand-blue transition-colors" />
-        </CardContent>
-      </Card>
-    </Link>
   );
 }

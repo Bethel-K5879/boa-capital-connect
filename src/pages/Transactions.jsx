@@ -67,7 +67,7 @@ export default function Transactions() {
 
       {/* 10 dernières transactions, toutes entités confondues */}
       <Card>
-        <CardHeader><CardTitle className="text-base text-brand-blue">10 dernières transactions</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">10 dernières transactions</CardTitle></CardHeader>
         <CardContent className="p-0">
           <TransactionList items={recent} loading={loading} emptyText="Aucune transaction enregistrée." />
         </CardContent>
@@ -76,7 +76,7 @@ export default function Transactions() {
       {/* 10 dernières transactions par type de fonds */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base text-brand-blue">10 dernières transactions par type de fonds</CardTitle>
+          <CardTitle className="text-[0.9375rem] font-semibold text-foreground">10 dernières transactions par type de fonds</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="px-4 pt-4">

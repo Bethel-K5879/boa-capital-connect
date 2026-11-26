@@ -70,7 +70,7 @@ export default function Funds() {
       {/* Fund cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((fund) => (
-          <Card key={fund.id || fund.isin} className="hover:border-accent/40 hover:shadow-md transition-all cursor-pointer group" onClick={() => fund.id && navigate(`/funds/${fund.id}`)}>
+          <Card key={fund.id || fund.isin} className="group cursor-pointer transition-all hover:-translate-y-0.5 hover:border-brand-teal/40 hover:shadow-card" onClick={() => fund.id && navigate(`/funds/${fund.id}`)}>
             <CardContent className="p-4 sm:p-5">
               <div className="flex items-start justify-between mb-3 gap-2">
                 <div className="min-w-0">
@@ -87,11 +87,11 @@ export default function Funds() {
                   <p className="text-xs text-muted-foreground truncate">
                     VL ({formatDate(fund.vl_date)}){fund.vl_frequency ? ` · ${VL_FREQUENCY_LABELS[fund.vl_frequency] || fund.vl_frequency}` : ""}
                   </p>
-                  <p className="text-lg font-bold text-brand-blue">{formatXOF(fund.vl)}</p>
+                  <p className="amount mt-0.5 text-xl">{formatXOF(fund.vl)}</p>
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-xs text-muted-foreground">Perf. YTD</p>
-                  <p className={`text-lg font-bold ${fund.performance_ytd >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                  <p className={`amount text-xl ${fund.performance_ytd >= 0 ? "text-brand-green-text" : "text-destructive"}`}>
                     {formatPercent(fund.performance_ytd)}
                   </p>
                 </div>

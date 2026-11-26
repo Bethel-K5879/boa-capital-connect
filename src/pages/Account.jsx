@@ -54,7 +54,7 @@ export default function Account() {
 
         <TabsContent value="sgi">
           <Card>
-            <CardHeader><CardTitle className="text-base text-brand-blue">Titres détenus — Tenue de compte-conservation</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Titres détenus — Tenue de compte-conservation</CardTitle></CardHeader>
             <CardContent className="p-0">
               {sgiPositions.length === 0 ? (
                 <EmptyState compact icon={Building2} title="Aucune position titres." hint="Passez un ordre depuis les Marchés BRVM." />
@@ -67,7 +67,7 @@ export default function Account() {
 
         <TabsContent value="sgo">
           <Card>
-            <CardHeader><CardTitle className="text-base text-brand-blue">Parts OPCVM détenues</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Parts OPCVM détenues</CardTitle></CardHeader>
             <CardContent className="p-0">
               {sgoPositions.length === 0 ? (
                 <EmptyState compact icon={Coins} title="Aucune position OPCVM." hint="Souscrivez depuis le catalogue SGO." />

@@ -93,7 +93,7 @@ export default function SecurityDetail() {
               <p className="text-xs text-muted-foreground uppercase tracking-wider">Dernier cours</p>
               <p className="text-3xl font-bold mt-1">{formatXOF(security.last_price)}</p>
             </div>
-            <span className={`inline-flex items-center gap-1 text-sm font-semibold ${up ? "text-emerald-600" : down ? "text-red-600" : "text-muted-foreground"}`}>
+            <span className={`tnum inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-semibold ${up ? "bg-brand-green-soft text-brand-green-text" : down ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}>
               {up ? <ArrowUpRight className="w-4 h-4" /> : down ? <ArrowDownRight className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
               {formatXOF(Math.abs(changeAbs))} ({formatPercent(change)})
             </span>
@@ -122,7 +122,7 @@ export default function SecurityDetail() {
       {/* Position détenue */}
       {position && (
         <Card>
-          <CardHeader><CardTitle className="text-base text-brand-blue">Ma position sur ce titre</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Ma position sur ce titre</CardTitle></CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <Quote label="Quantité" value={`${position.quantity} titres`} />
@@ -131,7 +131,7 @@ export default function SecurityDetail() {
               <Quote
                 label="+/- value latente"
                 value={formatXOF(pnl)}
-                valueClass={pnl >= 0 ? "text-emerald-600" : "text-red-600"}
+                valueClass={pnl >= 0 ? "text-brand-green-text" : "text-destructive"}
               />
             </div>
           </CardContent>

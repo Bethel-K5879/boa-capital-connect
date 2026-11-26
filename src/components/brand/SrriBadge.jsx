@@ -11,25 +11,28 @@ const srriLabels = {
   7: "Très élevé",
 };
 
-const srriColors = [
-  "",
-  "bg-green-100 text-green-800 border-green-300",
-  "bg-green-100 text-green-800 border-green-300",
-  "bg-lime-100 text-lime-800 border-lime-300",
-  "bg-yellow-100 text-yellow-800 border-yellow-300",
-  "bg-amber-100 text-amber-800 border-amber-300",
-  "bg-orange-100 text-orange-800 border-orange-300",
-  "bg-red-100 text-red-800 border-red-300",
-];
-
-export default function SrriBadge({ srri, className }) {
+/** Échelle de risque SRRI 1-7 en sept segments. */
+export default function SrriBadge({ srri, className, showLabel = true }) {
   const level = Math.max(1, Math.min(7, srri || 1));
+
   return (
-    <div className={cn("inline-flex items-center gap-1.5", className)}>
-      <span className={cn("inline-flex items-center justify-center w-7 h-7 rounded-md border font-bold text-sm", srriColors[level])}>
-        {level}
+    <div className={cn("inline-flex items-center gap-2", className)}>
+      <span className="flex items-center gap-[3px]" aria-hidden="true">
+        {Array.from({ length: 7 }).map((_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "h-1.5 w-1.5 rounded-[2px]",
+              i < level ? "bg-brand-teal" : "bg-border"
+            )}
+          />
+        ))}
       </span>
-      <span className="text-xs text-muted-foreground">{srriLabels[level]}</span>
+      {showLabel && (
+        <span className="text-[11px] text-muted-foreground">
+          {level}/7 · {srriLabels[level]}
+        </span>
+      )}
     </div>
   );
 }

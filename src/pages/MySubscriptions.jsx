@@ -28,7 +28,7 @@ export default function MySubscriptions() {
       />
 
       <Card>
-        <CardHeader><CardTitle className="text-base text-brand-blue">Historique des opérations</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Historique des opérations</CardTitle></CardHeader>
         <CardContent className="p-0">
           {loading ? (
             <PageLoader compact />
@@ -53,7 +53,7 @@ export default function MySubscriptions() {
                     <tr key={s.id} className="border-b border-border/60 hover:bg-muted/40">
                       <td className="px-3 sm:px-4 py-3 text-muted-foreground text-xs sm:text-sm whitespace-nowrap">{formatDate(s.created_date, true)}</td>
                       <td className="px-3 sm:px-4 py-3">
-                        <span className={`text-xs font-bold px-2 py-0.5 rounded ${s.operation === "SOUSCRIPTION" ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700"}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${s.operation === "SOUSCRIPTION" ? "bg-brand-teal-soft text-brand-teal" : "bg-orange-soft text-orange"}`}>
                           {s.operation === "SOUSCRIPTION" ? "Souscription" : "Rachat"}
                         </span>
                         <p className="sm:hidden text-xs font-medium mt-1 truncate max-w-[120px]">{s.fund_name}</p>
