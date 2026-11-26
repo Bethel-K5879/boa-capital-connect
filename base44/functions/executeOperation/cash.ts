@@ -1,4 +1,4 @@
-import { BALANCE_FIELDS, fail, positiveInt, getOrCreatePortfolio, audit } from "../../shared/ledger.ts";
+import { BALANCE_FIELDS, fail, positiveInt, getOrCreatePortfolio, audit, debitBalance } from "../../shared/ledger.ts";
 
 const CHANNELS = ["MOBILE_MONEY", "VIREMENT", "MYBOA"];
 
@@ -16,10 +16,12 @@ export async function cashMovement(sr, uid, b) {
 
   const isDebit = b.direction === "DEBIT";
   const pf = await getOrCreatePortfolio(sr, uid);
-  if (isDebit && amount > (pf[field] || 0)) return fail("Provision insuffisante pour ce retrait.");
+  // Débit conditionnel atomique : deux retraits simultanés ne peuvent pas dépasser la provision
+  if (isDebit && !(await debitBalance(sr, pf.id, field, amount))) {
+    return fail("Provision insuffisante pour ce retrait.");
+  }
 
   const ref = crypto.randomUUID();
-  if (isDebit) await sr.entities.Portfolio.update(pf.id, { [field]: (pf[field] || 0) - amount });
 
   await sr.entities.CashMovement.create({
     owner_id: uid,

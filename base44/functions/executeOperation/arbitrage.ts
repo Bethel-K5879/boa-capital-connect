@@ -1,4 +1,4 @@
-import { fail, positiveInt, getOrCreatePortfolio, audit } from "../../shared/ledger.ts";
+import { fail, positiveInt, getOrCreatePortfolio, audit, debitBalance, creditBalance } from "../../shared/ledger.ts";
 
 /** Arbitrage SGI ⇄ SGO : provision du compte source vérifiée, transfert de soldes côté serveur. */
 export async function arbitrage(sr, uid, b) {
@@ -16,9 +16,13 @@ export async function arbitrage(sr, uid, b) {
   }
 
   const pf = await getOrCreatePortfolio(sr, uid);
-  const sgi = pf.sgi_cash_balance || 0;
-  const sgo = pf.sgo_cash_balance || 0;
-  if (amount > (toTitres ? sgo : sgi)) return fail("Provision insuffisante sur le compte source.");
+  const sourceField = toTitres ? "sgo_cash_balance" : "sgi_cash_balance";
+  const destField = toTitres ? "sgi_cash_balance" : "sgo_cash_balance";
+
+  // Débit conditionnel atomique du compte source : pas de double arbitrage concurrent
+  if (!(await debitBalance(sr, pf.id, sourceField, amount))) {
+    return fail("Provision insuffisante sur le compte source.");
+  }
 
   const ref = crypto.randomUUID();
   await sr.entities.Arbitrage.create({
@@ -30,9 +34,7 @@ export async function arbitrage(sr, uid, b) {
   await audit(sr, uid, { entity_type: "ARBITRAGE", entity_ref: ref, legal_entity: "TRANSVERSE", action: "CREATE", status_to: "VALIDE_PRE_TRADE", details: `Arbitrage ${b.direction} ${amount} XOF` });
   await audit(sr, uid, { entity_type: "ARBITRAGE", entity_ref: ref, legal_entity: "TRANSVERSE", action: "EXECUTE", status_from: "VALIDE_PRE_TRADE", status_to: "EXECUTE" });
 
-  await sr.entities.Portfolio.update(pf.id, toTitres
-    ? { sgo_cash_balance: sgo - amount, sgi_cash_balance: sgi + amount }
-    : { sgi_cash_balance: sgi - amount, sgo_cash_balance: sgo + amount });
+  await creditBalance(sr, pf.id, destField, amount);
 
   return { ref, status: "EXECUTE" };
 }

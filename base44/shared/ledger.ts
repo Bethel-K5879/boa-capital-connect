@@ -46,27 +46,53 @@ export async function audit(sr, uid, entry) {
   await sr.entities.AuditLog.create({ ...entry, owner_id: uid, details: entry.details || "" });
 }
 
-/** Met à jour (ou crée) la position après un achat/une vente. */
+/**
+ * Débit conditionnel atomique : le solde n'est diminué que s'il couvre le montant.
+ * Deux requêtes simultanées ne peuvent donc jamais dépenser deux fois la même provision.
+ */
+export async function debitBalance(sr, portfolioId, field, amount) {
+  const res = await sr.entities.Portfolio.updateMany(
+    { id: portfolioId, [field]: { $gte: amount } },
+    { $inc: { [field]: -amount } }
+  );
+  return !!res?.updated;
+}
+
+/** Crédit atomique d'un solde espèces. */
+export async function creditBalance(sr, portfolioId, field, amount) {
+  const res = await sr.entities.Portfolio.updateMany({ id: portfolioId }, { $inc: { [field]: amount } });
+  return !!res?.updated;
+}
+
+/**
+ * Met à jour (ou crée) la position après un achat/une vente.
+ * Retourne false si une vente n'est plus couverte (retrait conditionnel atomique).
+ */
 export async function applyPosition(sr, uid, { instrument_type, legal_entity, symbol, name, buy, qty, amount, price }) {
   const pos = await findOwned(sr, "Position", uid, { instrument_symbol: symbol, legal_entity });
   if (pos) {
-    const current = pos.quantity || 0;
-    if (buy) {
-      const newQty = current + qty;
+    if (!buy) {
+      const res = await sr.entities.Position.updateMany(
+        { id: pos.id, quantity: { $gte: qty } },
+        { $inc: { quantity: -qty } }
+      );
+      if (!res?.updated) return false;
+      const after = await sr.entities.Position.get(pos.id);
       await sr.entities.Position.update(pos.id, {
-        quantity: round4(newQty),
-        average_cost: Math.round(((pos.average_cost || 0) * current + amount) / newQty),
         current_price: price,
-        valuation: Math.round(newQty * price),
+        valuation: Math.round((after.quantity || 0) * price),
       });
-    } else {
-      const newQty = Math.max(0, current - qty);
-      await sr.entities.Position.update(pos.id, {
-        quantity: round4(newQty),
-        current_price: price,
-        valuation: Math.round(newQty * price),
-      });
+      return true;
     }
+    const res = await sr.entities.Position.updateMany({ id: pos.id }, { $inc: { quantity: qty } });
+    if (!res?.updated) return false;
+    const after = await sr.entities.Position.get(pos.id);
+    const newQty = after.quantity || 0;
+    await sr.entities.Position.update(pos.id, {
+      average_cost: Math.round(((pos.average_cost || 0) * (newQty - qty) + amount) / (newQty || 1)),
+      current_price: price,
+      valuation: Math.round(newQty * price),
+    });
   } else if (buy) {
     await sr.entities.Position.create({
       owner_id: uid,
@@ -79,5 +105,8 @@ export async function applyPosition(sr, uid, { instrument_type, legal_entity, sy
       current_price: price,
       valuation: Math.round(qty * price),
     });
+  } else {
+    return false;
   }
+  return true;
 }

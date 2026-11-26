@@ -1,4 +1,4 @@
-import { fail, positiveInt, round4, getOrCreatePortfolio, audit, applyPosition, findOwned } from "../../shared/ledger.ts";
+import { fail, positiveInt, round4, getOrCreatePortfolio, audit, applyPosition, debitBalance, creditBalance } from "../../shared/ledger.ts";
 
 const PAYMENT_METHODS = ["MOBILE_MONEY", "VIREMENT_BANCAIRE"];
 
@@ -16,10 +16,18 @@ export async function fundOperation(sr, uid, b) {
   const isSub = b.operation === "SOUSCRIPTION";
   const shares = amount / fund.vl;
   const pf = await getOrCreatePortfolio(sr, uid);
-  if (amount > (pf.sgo_cash_balance || 0) && isSub) return fail("Provision insuffisante sur le compte SGO. Effectuez un dépôt au préalable.");
-  if (!isSub) {
-    const pos = await findOwned(sr, "Position", uid, { instrument_symbol: fund.isin, legal_entity: "SGO" });
-    if (!pos || (pos.quantity || 0) < shares) return fail("Parts insuffisantes pour ce rachat.");
+  const position = {
+    instrument_type: "OPCVM", legal_entity: "SGO", symbol: fund.isin, name: fund.name,
+    buy: isSub, qty: shares, amount, price: fund.vl,
+  };
+
+  // Mouvement de valeur conditionnel atomique : jamais de double dépense sous requêtes simultanées
+  if (isSub) {
+    if (!(await debitBalance(sr, pf.id, "sgo_cash_balance", amount))) {
+      return fail("Provision insuffisante sur le compte SGO. Effectuez un dépôt au préalable.");
+    }
+  } else if (!(await applyPosition(sr, uid, position))) {
+    return fail("Parts insuffisantes pour ce rachat.");
   }
 
   const settlement = new Date();
@@ -36,11 +44,8 @@ export async function fundOperation(sr, uid, b) {
   await audit(sr, uid, { entity_type: "SUBSCRIPTION", entity_ref: ref, legal_entity: "SGO", action: "CREATE", status_to: "VALIDE_PRE_TRADE", details: `${b.operation} ${amount} XOF sur ${fund.isin} — ${shares.toFixed(4)} parts` });
   await audit(sr, uid, { entity_type: "SUBSCRIPTION", entity_ref: ref, legal_entity: "SGO", action: "TRANSMIT", status_from: "VALIDE_PRE_TRADE", status_to: "TRANSMIS" });
 
-  await sr.entities.Portfolio.update(pf.id, { sgo_cash_balance: Math.max(0, (pf.sgo_cash_balance || 0) + (isSub ? -amount : amount)) });
-  await applyPosition(sr, uid, {
-    instrument_type: "OPCVM", legal_entity: "SGO", symbol: fund.isin, name: fund.name,
-    buy: isSub, qty: shares, amount, price: fund.vl,
-  });
+  if (isSub) await applyPosition(sr, uid, position);
+  else await creditBalance(sr, pf.id, "sgo_cash_balance", amount);
 
   return { ref, shares, settlementDate, status: "TRANSMIS" };
 }

@@ -1,4 +1,4 @@
-import { fail, positiveInt, getOrCreatePortfolio, audit, applyPosition, findOwned } from "../../shared/ledger.ts";
+import { fail, positiveInt, getOrCreatePortfolio, audit, applyPosition, debitBalance, creditBalance } from "../../shared/ledger.ts";
 
 const ORDER_TYPES = ["MARCHE", "LIMITE", "A_SEUIL", "A_PLAGE"];
 
@@ -27,10 +27,18 @@ export async function placeOrder(sr, uid, b) {
   const estAmt = qty * execPrice;
 
   const pf = await getOrCreatePortfolio(sr, uid);
-  if (isBuy && estAmt > (pf.sgi_cash_balance || 0)) return fail("Provision insuffisante sur le compte espèces SGI.");
-  if (!isBuy) {
-    const pos = await findOwned(sr, "Position", uid, { instrument_symbol: security.symbol, legal_entity: "SGI" });
-    if (!pos || (pos.quantity || 0) < qty) return fail("Position insuffisante pour la vente.");
+  const position = {
+    instrument_type: "ACTION", legal_entity: "SGI", symbol: security.symbol, name: security.name,
+    buy: isBuy, qty, amount: estAmt, price: security.last_price,
+  };
+
+  // Mouvement de valeur conditionnel atomique : jamais de double dépense sous requêtes simultanées
+  if (isBuy) {
+    if (!(await debitBalance(sr, pf.id, "sgi_cash_balance", estAmt))) {
+      return fail("Provision insuffisante sur le compte espèces SGI.");
+    }
+  } else if (!(await applyPosition(sr, uid, position))) {
+    return fail("Position insuffisante pour la vente.");
   }
 
   const ref = crypto.randomUUID();
@@ -44,11 +52,8 @@ export async function placeOrder(sr, uid, b) {
   await audit(sr, uid, { entity_type: "ORDER", entity_ref: ref, legal_entity: "SGI", action: "CREATE", status_to: "VALIDE_PRE_TRADE", details: `${b.side} ${qty} ${security.symbol} type=${b.order_type}` });
   await audit(sr, uid, { entity_type: "ORDER", entity_ref: ref, legal_entity: "SGI", action: "EXECUTE", status_from: "VALIDE_PRE_TRADE", status_to: "EXECUTE" });
 
-  await sr.entities.Portfolio.update(pf.id, { sgi_cash_balance: (pf.sgi_cash_balance || 0) + (isBuy ? -estAmt : estAmt) });
-  await applyPosition(sr, uid, {
-    instrument_type: "ACTION", legal_entity: "SGI", symbol: security.symbol, name: security.name,
-    buy: isBuy, qty, amount: estAmt, price: security.last_price,
-  });
+  if (isBuy) await applyPosition(sr, uid, position);
+  else await creditBalance(sr, pf.id, "sgi_cash_balance", estAmt);
 
   return { ref, status: "EXECUTE" };
 }
