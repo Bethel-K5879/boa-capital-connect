@@ -9,21 +9,18 @@ export default function AccountDeletion() {
   const [open, setOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleDelete() {
     if (confirmText !== "SUPPRIMER") return;
     setBusy(true);
+    setError("");
     try {
-      await base44.entities.Order.deleteMany({});
-      await base44.entities.Subscription.deleteMany({});
-      await base44.entities.Arbitrage.deleteMany({});
-      await base44.entities.Position.deleteMany({});
-      await base44.entities.CashMovement.deleteMany({});
-      await base44.entities.Portfolio.deleteMany({});
-      await base44.entities.AuditLog.deleteMany({});
+      // Le compte lui-même et toutes ses données sont supprimés côté serveur
+      await base44.functions.invoke('deleteAccount', { confirm: "SUPPRIMER" });
       await base44.auth.logout("/login");
     } catch (e) {
-      alert("Erreur lors de la suppression : " + e.message);
+      setError(e?.response?.data?.error || e.message || "La suppression a échoué.");
       setBusy(false);
     }
   }
@@ -38,7 +35,7 @@ export default function AccountDeletion() {
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            La suppression de votre compte efface définitivement toutes vos données :
+            La suppression supprime définitivement votre compte utilisateur ainsi que toutes vos données :
             portefeuille, positions, ordres, souscriptions et historique. Cette action est{" "}
             <span className="font-semibold text-destructive">irréversible</span>.
           </p>
@@ -55,11 +52,12 @@ export default function AccountDeletion() {
               <AlertTriangle className="w-5 h-5" /> Confirmer la suppression
             </DialogTitle>
             <DialogDescription>
-              Vous êtes sur le point de supprimer définitivement votre compte et toutes les données associées.
+              Vous êtes sur le point de supprimer définitivement votre compte utilisateur et toutes les données associées.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <ul className="text-sm space-y-1.5 text-muted-foreground list-disc pl-5">
+              <li>Votre compte est supprimé : vous ne pourrez plus vous connecter avec cet identifiant.</li>
               <li>Vos positions et portefeuilles seront effacés.</li>
               <li>L'historique des ordres, souscriptions et arbitrages sera supprimé.</li>
               <li>Cette action est <span className="font-semibold text-destructive">irréversible</span> et ne peut être annulée.</li>
@@ -71,8 +69,9 @@ export default function AccountDeletion() {
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder="SUPPRIMER"
-              className="w-full px-3 py-2 rounded-md border border-input bg-transparent text-sm"
+              className="h-11 w-full px-3 py-2 rounded-md border border-input bg-transparent text-sm"
             />
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>Annuler</Button>

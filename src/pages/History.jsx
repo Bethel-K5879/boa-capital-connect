@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useRefreshKey } from '@/lib/refreshRegistry';
 import { base44 } from '@/api/base44Client';
 import { formatDate } from '@/lib/finance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -29,12 +30,13 @@ export default function History() {
   const [legalFilter, setLegalFilter] = useState("ALL");
   const [visible, setVisible] = useState(PAGE_SIZE);
 
+  const refreshKey = useRefreshKey();
   useEffect(() => {
     base44.entities.AuditLog.filter({}, { sort: "-created_date", limit: 200 })
       .then(({ items }) => setLogs(items))
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [refreshKey]);
 
   useEffect(() => { setVisible(PAGE_SIZE); }, [entityFilter, legalFilter]);
 
@@ -97,10 +99,10 @@ export default function History() {
                           <span className="text-sm font-medium">{log.action}</span>
                           <span className="text-xs text-muted-foreground">·</span>
                           <span className="text-xs text-muted-foreground">{entityLabels[log.entity_type] || log.entity_type}</span>
-                          {log.legal_entity && <EntityBadge entity={log.legal_entity} className="!px-1.5 !py-0 !text-[10px]" />}
+                          {log.legal_entity && <EntityBadge entity={log.legal_entity} className="!px-1.5 !py-0 !text-xs md:!text-[10px]" />}
                         </div>
                         {log.details && <p className="text-xs text-muted-foreground mt-0.5">{log.details}</p>}
-                        <p className="text-[10px] text-muted-foreground/70 mt-0.5 font-mono break-all">{log.entity_ref} · {formatDate(log.created_date, true)}</p>
+                        <p className="text-xs md:text-[10px] text-muted-foreground/70 mt-0.5 font-mono break-all">{log.entity_ref} · {formatDate(log.created_date, true)}</p>
                       </div>
                     </div>
                   ))}

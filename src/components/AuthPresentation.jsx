@@ -28,7 +28,7 @@ const FEATURES = [
 export default function AuthPresentation() {
   return (
     <div className="h-full flex flex-col justify-center gap-8 p-12 xl:p-16 text-white">
-      <div className="inline-flex self-start bg-white rounded-xl px-4 py-3">
+      <div className="inline-flex self-start bg-logo-surface rounded-xl px-4 py-3">
         <Logo variant="connect" size="lg" />
       </div>
 

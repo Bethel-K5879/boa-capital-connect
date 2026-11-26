@@ -18,7 +18,7 @@ function MetricCard({ label, value, sub, valueClass }) {
   return (
     <Card>
       <CardContent className="p-3 sm:p-4">
-        <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider leading-tight">{label}</p>
+        <p className="text-xs text-muted-foreground uppercase tracking-wider leading-tight">{label}</p>
         <p className={`text-base sm:text-lg font-bold mt-1 break-words ${valueClass || "text-foreground"}`}>{value}</p>
         {sub && <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>}
       </CardContent>

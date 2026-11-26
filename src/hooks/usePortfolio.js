@@ -1,17 +1,20 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo, useReducer } from 'react';
 import { base44 } from '@/api/base44Client';
 import { accountAction } from '@/lib/operations';
+import { usePendingOperations, applyPendingBalances } from '@/lib/pendingOperations';
+import { useRefreshHandler } from '@/lib/refreshRegistry';
 
 /**
  * Hook central pour la gestion du portefeuille utilisateur.
  * Charge le portfolio (soldes espèces SGI/SGO, KYC, PIN) et les positions.
- * Cache mémoire partagé (30 s) : la navigation entre les pages est instantanée,
- * et `refresh()` force une relecture après une opération.
+ * Cache mémoire partagé (30 s) entre toutes les pages ; `refresh()` force une relecture
+ * et met à jour toutes les instances. Les soldes affichés intègrent les opérations en cours.
  */
 
 const CACHE_TTL_MS = 30_000;
 let shared = null;
 let inflight = null;
+const listeners = new Set();
 
 async function fetchPortfolioData() {
   // Le portefeuille est lu (et initialisé si besoin) côté serveur : aucun solde ni statut posé par le client
@@ -19,40 +22,44 @@ async function fetchPortfolioData() {
     accountAction("get"),
     base44.entities.Position.filter({}, { sort: "-created_date", limit: 100 }),
   ]);
-
   return { portfolio, positions: positionsPage.items };
 }
 
-export function usePortfolio() {
-  const [portfolio, setPortfolio] = useState(shared?.portfolio ?? null);
-  const [positions, setPositions] = useState(shared?.positions ?? []);
-  const [loading, setLoading] = useState(!shared);
+function load(force) {
+  if (!force && shared && Date.now() - shared.at < CACHE_TTL_MS) return Promise.resolve(shared);
+  if (!inflight) {
+    inflight = fetchPortfolioData()
+      .then((data) => {
+        shared = { ...data, at: Date.now() };
+        listeners.forEach((l) => l());
+        return shared;
+      })
+      .finally(() => { inflight = null; });
+  }
+  return inflight;
+}
 
-  const load = useCallback(async (force = false) => {
-    if (!force && shared && Date.now() - shared.at < CACHE_TTL_MS) {
-      setPortfolio(shared.portfolio);
-      setPositions(shared.positions);
-      return;
-    }
-    // Si un cache existe déjà, on rafraîchit en arrière-plan sans masquer le contenu
-    setLoading(!shared);
-    try {
-      if (!inflight) inflight = fetchPortfolioData();
-      const data = await inflight;
-      shared = { ...data, at: Date.now() };
-      setPortfolio(data.portfolio);
-      setPositions(data.positions);
-    } catch (e) {
-      console.error("usePortfolio error", e);
-    } finally {
-      inflight = null;
-      setLoading(false);
-    }
+export function refreshPortfolio() {
+  return load(true).catch((e) => console.error("usePortfolio error", e));
+}
+
+export function usePortfolio() {
+  const [, rerender] = useReducer((x) => x + 1, 0);
+  const [loading, setLoading] = useState(!shared);
+  const pending = usePendingOperations();
+
+  useEffect(() => {
+    listeners.add(rerender);
+    load(false)
+      .catch((e) => console.error("usePortfolio error", e))
+      .finally(() => setLoading(false));
+    return () => { listeners.delete(rerender); };
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useRefreshHandler(refreshPortfolio);
 
-  const refresh = useCallback(() => load(true), [load]);
+  const serverPortfolio = shared?.portfolio ?? null;
+  const portfolio = useMemo(() => applyPendingBalances(serverPortfolio, pending), [serverPortfolio, pending]);
 
-  return { portfolio, positions, loading, refresh };
+  return { portfolio, positions: shared?.positions ?? [], loading, refresh: refreshPortfolio };
 }

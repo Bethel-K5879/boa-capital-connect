@@ -1,11 +1,14 @@
 import React from 'react';
 import { formatXOF } from '@/lib/finance';
 import { cn } from '@/lib/utils';
+import PositionsMobileList from '@/components/account/PositionsMobileList';
 
 /** Positions détenues (titres SGI ou parts OPCVM SGO). */
 export default function PositionsTable({ positions }) {
   return (
-    <div className="overflow-x-auto">
+    <>
+    <PositionsMobileList positions={positions} />
+    <div className="hidden overflow-x-auto sm:block">
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-muted/60 text-[0.6875rem] uppercase tracking-[0.06em] text-muted-foreground">
@@ -46,5 +49,6 @@ export default function PositionsTable({ positions }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }

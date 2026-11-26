@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { formatXOF } from '@/lib/finance';
 import { runOperation, isPinError } from '@/lib/operations';
+import { runOptimistic } from '@/lib/optimistic';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,15 +29,25 @@ export default function OrderDialog({ security, onClose }) {
     if (submitting) return;
     setSubmitting(true);
     try {
-      // PIN, contrôles pré-trade, exécution, solde et position appliqués côté serveur
-      const res = await runOperation("ORDER", {
-        symbol: security.symbol,
-        side,
-        order_type: orderType,
-        quantity: parseInt(quantity) || 0,
-        limit_price: orderType === "MARCHE" ? null : parseInt(limitPrice) || null,
-        pin,
-      });
+      // Affichage immédiat (ligne en cours + solde SGI ajusté), puis recalage sur la réponse serveur.
+      // PIN, contrôles pré-trade, exécution, solde et position restent appliqués côté serveur.
+      const qty = parseInt(quantity) || 0;
+      const expected = qty * security.last_price;
+      const res = await runOptimistic(
+        {
+          label: `${side === "ACHAT" ? "Achat" : "Vente"} de ${qty} ${security.symbol}`,
+          amount: expected,
+          deltas: { SGI: side === "ACHAT" ? -expected : expected },
+        },
+        () => runOperation("ORDER", {
+          symbol: security.symbol,
+          side,
+          order_type: orderType,
+          quantity: qty,
+          limit_price: orderType === "MARCHE" ? null : parseInt(limitPrice) || null,
+          pin,
+        })
+      );
       setShowPin(false);
       setResult({ status: res.status, ref: res.ref });
     } catch (e) {
@@ -57,8 +68,8 @@ export default function OrderDialog({ security, onClose }) {
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="flex items-center justify-center py-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center">
-                <TrendingUp className="w-8 h-8 text-emerald-600" />
+              <div className="w-16 h-16 rounded-full bg-brand-green-soft flex items-center justify-center">
+                <TrendingUp className="w-8 h-8 text-brand-green-text" />
               </div>
             </div>
             <div className="space-y-2 text-sm">
@@ -97,13 +108,13 @@ export default function OrderDialog({ security, onClose }) {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setSide("ACHAT")}
-                className={`py-2.5 rounded-lg text-sm font-medium border-2 transition-all ${side === "ACHAT" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-border text-muted-foreground hover:bg-muted"}`}
+                className={`min-h-11 py-2.5 rounded-lg text-sm font-medium border-2 transition-all ${side === "ACHAT" ? "border-brand-green bg-brand-green-soft text-brand-green-text" : "border-border text-muted-foreground hover:bg-muted"}`}
               >
                 Achat
               </button>
               <button
                 onClick={() => setSide("VENTE")}
-                className={`py-2.5 rounded-lg text-sm font-medium border-2 transition-all ${side === "VENTE" ? "border-red-500 bg-red-50 text-red-700" : "border-border text-muted-foreground hover:bg-muted"}`}
+                className={`min-h-11 py-2.5 rounded-lg text-sm font-medium border-2 transition-all ${side === "VENTE" ? "border-destructive bg-destructive/10 text-destructive" : "border-border text-muted-foreground hover:bg-muted"}`}
               >
                 Vente
               </button>
@@ -158,7 +169,7 @@ export default function OrderDialog({ security, onClose }) {
             <Button
               onClick={() => setShowPin(true)}
               disabled={!quantity || submitting}
-              className={side === "ACHAT" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-600 hover:bg-red-700"}
+              variant={side === "ACHAT" ? "success" : "destructive"}
             >
               Transmettre l'ordre
             </Button>

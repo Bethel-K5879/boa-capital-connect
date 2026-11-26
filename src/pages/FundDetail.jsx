@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { loadFunds } from '@/lib/fundCatalog';
+import { useRefreshKey } from '@/lib/refreshRegistry';
 import PageLoader from '@/components/layout/PageLoader';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,9 +23,10 @@ export default function FundDetail() {
   const [operation, setOperation] = useState("SOUSCRIPTION");
 
   // Fonds lu depuis le catalogue en cache : ouverture instantanée depuis la liste
+  const refreshKey = useRefreshKey();
   useEffect(() => {
     let active = true;
-    loadFunds()
+    loadFunds({ force: refreshKey > 0 })
       .then((funds) => {
         if (!active) return;
         setFund(funds.find((f) => f.id === id) || null);
@@ -32,7 +34,7 @@ export default function FundDetail() {
       })
       .catch(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id]);
+  }, [id, refreshKey]);
 
   // Statut 404 pour les robots, une fois le chargement terminé
   useEffect(() => {
@@ -49,7 +51,8 @@ export default function FundDetail() {
 
   return (
     <div className="space-y-6">
-      <button onClick={() => navigate("/funds")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-brand-blue transition-colors">
+      {/* Sur mobile, le retour passe par l'en-tête : bouton affiché sur bureau uniquement */}
+      <button onClick={() => navigate("/funds")} className="hidden md:flex items-center gap-1.5 text-sm text-muted-foreground hover:text-brand-blue transition-colors">
         <ArrowLeft className="w-4 h-4" /> Retour au catalogue
       </button>
 

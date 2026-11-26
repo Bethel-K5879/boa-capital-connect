@@ -34,7 +34,7 @@ export default function OrdersCard({ orders }) {
               <div className="flex min-w-0 items-center gap-2">
                 <span
                   className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                    "shrink-0 rounded-full px-2 py-0.5 text-xs md:text-[10px] font-semibold",
                     o.side === "ACHAT"
                       ? "bg-brand-green-soft text-brand-green-text"
                       : "bg-destructive/10 text-destructive"

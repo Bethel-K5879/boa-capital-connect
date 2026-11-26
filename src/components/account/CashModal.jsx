@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { formatXOF } from '@/lib/finance';
 import { runOperation, isPinError } from '@/lib/operations';
+import { runOptimistic } from '@/lib/optimistic';
+import { toast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,16 +27,24 @@ export default function CashModal({ entity, portfolio, onClose, onDone }) {
     setSubmitting(true);
     try {
       // PIN vérifié côté serveur. Retrait : provision vérifiée et débit. Dépôt : crédité uniquement après confirmation.
-      await runOperation("CASH", { wallet: entity, direction, amount: amt, channel: source, pin });
+      // Affichage immédiat : ligne en cours ; un retrait réduit aussitôt le solde affiché
+      await runOptimistic(
+        {
+          label: `${direction === "CREDIT" ? "Dépôt" : "Retrait"} · compte ${entity}`,
+          amount: amt,
+          deltas: { [entity]: direction === "DEBIT" ? -amt : 0 },
+        },
+        () => runOperation("CASH", { wallet: entity, direction, amount: amt, channel: source, pin })
+      );
       setShowPin(false);
       if (direction === "CREDIT") {
-        alert("Dépôt enregistré. Votre compte sera crédité dès la confirmation du paiement.");
+        toast({ title: "Dépôt enregistré", description: "Votre compte sera crédité dès la confirmation du paiement." });
       }
       onDone();
     } catch (e) {
       if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
       setShowPin(false);
-      alert("Erreur: " + e.message);
+      toast({ variant: "destructive", title: "Opération refusée", description: e.message });
     } finally {
       setSubmitting(false);
     }
@@ -51,10 +61,10 @@ export default function CashModal({ entity, portfolio, onClose, onDone }) {
 
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => setDirection("CREDIT")} className={`min-h-11 py-2.5 rounded-lg text-sm font-medium border-2 transition-all ${direction === "CREDIT" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-border text-muted-foreground"}`}>
+              <button onClick={() => setDirection("CREDIT")} className={`min-h-11 py-2.5 rounded-lg text-sm font-medium border-2 transition-all ${direction === "CREDIT" ? "border-brand-green bg-brand-green-soft text-brand-green-text" : "border-border text-muted-foreground"}`}>
                 <ArrowDownToLine className="w-4 h-4 inline mr-1.5" /> Recharger
               </button>
-              <button onClick={() => setDirection("DEBIT")} className={`min-h-11 py-2.5 rounded-lg text-sm font-medium border-2 transition-all ${direction === "DEBIT" ? "border-red-500 bg-red-50 text-red-700" : "border-border text-muted-foreground"}`}>
+              <button onClick={() => setDirection("DEBIT")} className={`min-h-11 py-2.5 rounded-lg text-sm font-medium border-2 transition-all ${direction === "DEBIT" ? "border-destructive bg-destructive/10 text-destructive" : "border-border text-muted-foreground"}`}>
                 <ArrowUpFromLine className="w-4 h-4 inline mr-1.5" /> Retirer
               </button>
             </div>
@@ -88,7 +98,8 @@ export default function CashModal({ entity, portfolio, onClose, onDone }) {
           <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
             <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">Annuler</Button>
             <Button onClick={() => setShowPin(true)} disabled={!amount || (direction === "DEBIT" && amt > balance) || submitting}
-              className={`w-full sm:w-auto ${direction === "CREDIT" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-600 hover:bg-red-700"}`}>
+              variant={direction === "CREDIT" ? "success" : "destructive"}
+              className="w-full sm:w-auto">
               {direction === "CREDIT" ? "Recharger" : "Retirer"}
             </Button>
           </DialogFooter>

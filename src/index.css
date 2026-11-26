@@ -18,6 +18,9 @@
     --accent-orange: 36 71% 42%;           /* #B7791F */
     --accent-orange-soft: 40 63% 92%;      /* #FBF1DC */
 
+    /* Pastille derrière les logos officiels (PNG sur fond clair) */
+    --logo-surface: 0 0% 100%;
+
     /* Barre d'allocation du héros (toujours sur fond bleu profond) */
     --hero-sgi: 220 82% 65%;
     --hero-sgo: 184 56% 55%;
@@ -77,6 +80,7 @@
     --brand-teal-soft: 186 45% 17%;
     --accent-orange: 38 75% 60%;
     --accent-orange-soft: 36 40% 18%;
+    --logo-surface: 219 59% 92%;
 
     --background: 220 74% 10%;             /* #07142E */
     --foreground: 219 59% 94%;             /* #E8EEF9 */

@@ -3,6 +3,9 @@ import { usePortfolio } from '@/hooks/usePortfolio';
 import { loadFunds } from '@/lib/fundCatalog';
 import { formatXOF } from '@/lib/finance';
 import { runOperation, isPinError } from '@/lib/operations';
+import { runOptimistic } from '@/lib/optimistic';
+import { toast } from '@/components/ui/use-toast';
+import { useRefreshKey } from '@/lib/refreshRegistry';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,9 +27,10 @@ export default function Arbitrage() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
 
+  const refreshKey = useRefreshKey();
   useEffect(() => {
-    loadFunds().then(setFunds).catch(() => {});
-  }, []);
+    loadFunds({ force: refreshKey > 0 }).then(setFunds).catch(() => {});
+  }, [refreshKey]);
 
   if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-blue-soft border-t-brand-blue rounded-full animate-spin" /></div>;
 
@@ -43,19 +47,26 @@ export default function Arbitrage() {
     setSubmitting(true);
     try {
       // PIN, provision, statut et transfert des soldes contrôlés côté serveur
-      const res = await runOperation("ARBITRAGE", {
-        direction,
-        fund_id: isOpcvmToTitres ? fundId : null,
-        amount: amt,
-        pin,
-      });
-      refresh();
+      // Affichage immédiat du transfert entre comptes, recalé sur la réponse serveur
+      const res = await runOptimistic(
+        {
+          label: `Arbitrage ${sourceEntity} → ${destEntity}`,
+          amount: amt,
+          deltas: { [sourceEntity]: -amt, [destEntity]: amt },
+        },
+        () => runOperation("ARBITRAGE", {
+          direction,
+          fund_id: isOpcvmToTitres ? fundId : null,
+          amount: amt,
+          pin,
+        })
+      );
       setShowPin(false);
       setResult({ ref: res.ref, status: res.status });
     } catch (e) {
       if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
       setShowPin(false);
-      alert("Erreur: " + e.message);
+      toast({ variant: "destructive", title: "Arbitrage refusé", description: e.message });
     } finally {
       setSubmitting(false);
     }
@@ -164,7 +175,7 @@ export default function Arbitrage() {
           {/* Compliance notice */}
           <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground space-y-1">
             <p className="flex items-center gap-1.5 font-medium text-foreground"><ArrowLeftRight className="w-3.5 h-3.5" /> Séparation SGI / SGO</p>
-            <p>• Chaque mouvement porte <code className="text-[10px] bg-card px-1 rounded">legal_entity</code> (SGI | SGO) — séparation réglementaire.</p>
+            <p>• Chaque mouvement porte <code className="text-xs md:text-[10px] bg-card px-1 rounded">legal_entity</code> (SGI | SGO) — séparation réglementaire.</p>
             <p>• Gestion des conflits d'intérêts vérifiée et tracée pour l'arbitrage.</p>
             <p>• PIN transactionnel requis. Clé d'idempotence anti-rejeu. Piste d'audit immuable.</p>
           </div>

@@ -31,7 +31,7 @@ export default function SubscriptionsCard({ subscriptions }) {
               <div className="flex min-w-0 items-center gap-2">
                 <span
                   className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                    "shrink-0 rounded-full px-2 py-0.5 text-xs md:text-[10px] font-semibold",
                     s.operation === "SOUSCRIPTION"
                       ? "bg-brand-teal-soft text-brand-teal"
                       : "bg-orange-soft text-orange"

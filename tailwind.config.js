@@ -46,6 +46,7 @@ module.exports = {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
+  			'logo-surface': 'hsl(var(--logo-surface))',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
@@ -113,6 +114,10 @@ module.exports = {
   			'slide-in': {
   				from: { transform: 'translateX(100%)' },
   				to: { transform: 'translateX(0)' }
+  			},
+  			'page-in': {
+  				from: { opacity: '0', transform: 'translateX(12px)' },
+  				to: { opacity: '1', transform: 'none' }
   			}
   		},
   		animation: {
@@ -120,7 +125,8 @@ module.exports = {
   			'accordion-up': 'accordion-up 0.2s ease-out',
   			'fade-in': 'fade-in 0.32s ease-out both',
   			rise: 'rise 0.32s ease-out both',
-  			'slide-in': 'slide-in 0.3s ease-out'
+  			'slide-in': 'slide-in 0.3s ease-out',
+  			'page-in': 'page-in 0.24s ease-out backwards'
   		}
   	}
   },

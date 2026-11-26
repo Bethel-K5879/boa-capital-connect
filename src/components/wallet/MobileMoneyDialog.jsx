@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { formatXOF } from '@/lib/finance';
 import { runOperation, isPinError } from '@/lib/operations';
+import { runOptimistic } from '@/lib/optimistic';
+import { toast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,22 +36,30 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
     setSubmitting(true);
     try {
       // PIN vérifié côté serveur. Retrait : provision vérifiée et débit. Dépôt : en attente de confirmation de l'opérateur.
-      const res = await runOperation("CASH", {
-        wallet,
-        direction,
-        amount: amt,
-        channel: "MOBILE_MONEY",
-        provider: provider.value,
-        phone,
-        pin,
-      });
+      // Affichage immédiat : ligne en cours ; un retrait réduit aussitôt le solde affiché
+      const res = await runOptimistic(
+        {
+          label: `${isDeposit ? "Dépôt" : "Retrait"} ${provider.label} · compte ${wallet}`,
+          amount: amt,
+          deltas: { [wallet]: isDeposit ? 0 : -amt },
+        },
+        () => runOperation("CASH", {
+          wallet,
+          direction,
+          amount: amt,
+          channel: "MOBILE_MONEY",
+          provider: provider.value,
+          phone,
+          pin,
+        })
+      );
       setShowPin(false);
       setResult({ ref: res.ref });
       onDone?.();
     } catch (e) {
       if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
       setShowPin(false);
-      alert("Erreur: " + e.message);
+      toast({ variant: "destructive", title: "Opération refusée", description: e.message });
     } finally {
       setSubmitting(false);
     }
@@ -66,8 +76,8 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="flex items-center justify-center py-3">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center">
-                <CheckCircle2 className="w-7 h-7 text-emerald-600" />
+              <div className="w-14 h-14 rounded-full bg-brand-green-soft flex items-center justify-center">
+                <CheckCircle2 className="w-7 h-7 text-brand-green-text" />
               </div>
             </div>
             <div className="space-y-2 text-sm">
@@ -172,7 +182,8 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
             <Button
               onClick={() => setShowPin(true)}
               disabled={blocked}
-              className={`w-full sm:w-auto ${isDeposit ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-600 hover:bg-red-700"}`}
+              variant={isDeposit ? "success" : "destructive"}
+              className="w-full sm:w-auto"
             >
               {isDeposit ? <ArrowDownToLine className="w-4 h-4 mr-1.5" /> : <ArrowUpFromLine className="w-4 h-4 mr-1.5" />}
               {isDeposit ? "Déposer" : "Retirer"}

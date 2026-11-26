@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useRefreshKey } from '@/lib/refreshRegistry';
 import { useNavigate } from 'react-router-dom';
 import { formatXOF, formatXOFShort, formatPercent, formatDate } from '@/lib/finance';
 import { loadFunds, FUND_TYPE_LABELS, VL_FREQUENCY_LABELS, SHARE_CLASS_LABELS } from '@/lib/fundCatalog';
@@ -19,12 +20,13 @@ export default function Funds() {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("ALL");
 
+  const refreshKey = useRefreshKey();
   useEffect(() => {
-    loadFunds()
+    loadFunds({ force: refreshKey > 0 })
       .then(setFunds)
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [refreshKey]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -74,10 +76,10 @@ export default function Funds() {
             <CardContent className="p-4 sm:p-5">
               <div className="flex items-start justify-between mb-3 gap-2">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-mono text-muted-foreground">{fund.isin}</span>
+                  <span className="text-xs md:text-[10px] font-mono text-muted-foreground">{fund.isin}</span>
                   <p className="font-semibold text-sm leading-tight mt-0.5">{fund.name}</p>
                 </div>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-orange-soft text-accent shrink-0">
+                <span className="text-xs md:text-[10px] font-medium px-2 py-0.5 rounded-full bg-orange-soft text-accent shrink-0">
                   {FUND_TYPE_LABELS[fund.fund_type] || fund.fund_type}
                 </span>
               </div>

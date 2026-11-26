@@ -73,14 +73,14 @@ export default function MobileMoneySection({ portfolio, onDone }) {
                 className="group flex min-h-[88px] w-full flex-col items-start justify-center gap-2 rounded-xl border border-border bg-card p-3 text-left transition-all hover:border-brand-blue/40 hover:shadow-soft active:scale-[0.99]"
               >
                 <span
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[10px] font-bold text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-xs md:text-[10px] font-bold text-white"
                   style={{ backgroundColor: p.color }}
                 >
                   {p.short}
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs font-medium leading-tight">{p.label}</span>
-                  <span className="block text-[10px] text-muted-foreground">
+                  <span className="block text-xs md:text-[10px] text-muted-foreground">
                     {isDeposit ? "Dépôt" : "Retrait"}
                   </span>
                 </span>

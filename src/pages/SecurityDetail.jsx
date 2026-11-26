@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { loadSecurityBySymbol } from '@/lib/securities';
+import { useRefreshKey } from '@/lib/refreshRegistry';
 import { formatXOF, formatPercent, priceChangePct } from '@/lib/finance';
 import PageLoader from '@/components/layout/PageLoader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +21,7 @@ export default function SecurityDetail() {
   const [position, setPosition] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showOrder, setShowOrder] = useState(false);
+  const refreshKey = useRefreshKey();
 
   const loadPosition = useCallback(async (sym) => {
     const { items } = await base44.entities.Position.filter({ instrument_symbol: sym, legal_entity: "SGI" }, { limit: 1 });
@@ -29,7 +31,7 @@ export default function SecurityDetail() {
   // Le titre provient du cache partagé des cotations (aucune requête depuis la liste)
   useEffect(() => {
     let active = true;
-    loadSecurityBySymbol(symbol)
+    loadSecurityBySymbol(symbol, { force: refreshKey > 0 })
       .then(async (found) => {
         if (!active) return;
         setSecurity(found || null);
@@ -38,7 +40,7 @@ export default function SecurityDetail() {
       })
       .catch(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [symbol, loadPosition]);
+  }, [symbol, loadPosition, refreshKey]);
 
   // Statut 404 pour les robots, une fois le chargement terminé
   useEffect(() => {
@@ -67,7 +69,8 @@ export default function SecurityDetail() {
 
   return (
     <div className="space-y-6">
-      <button onClick={() => navigate("/markets")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-brand-blue transition-colors">
+      {/* Sur mobile, le retour passe par l'en-tête : bouton affiché sur bureau uniquement */}
+      <button onClick={() => navigate("/markets")} className="hidden md:flex items-center gap-1.5 text-sm text-muted-foreground hover:text-brand-blue transition-colors">
         <ArrowLeft className="w-4 h-4" /> Retour aux cotations SGI
       </button>
 

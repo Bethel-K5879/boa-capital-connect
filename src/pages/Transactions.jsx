@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useRefreshKey } from '@/lib/refreshRegistry';
 import { base44 } from '@/api/base44Client';
 import { loadFunds } from '@/lib/fundCatalog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +14,7 @@ export default function Transactions() {
   const [fundTypeByIsin, setFundTypeByIsin] = useState({});
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState(FUND_TYPES[0]);
+  const refreshKey = useRefreshKey();
 
   useEffect(() => {
     let active = true;
@@ -23,7 +25,7 @@ export default function Transactions() {
         base44.entities.Order.filter({}, { sort: "-transmitted_at", limit: 10 }),
         base44.entities.Subscription.filter({}, { sort: "-settlement_date", limit: 60 }),
         base44.entities.Arbitrage.filter({}, { sort: "-created_date", limit: 10 }),
-        loadFunds(),
+        loadFunds({ force: refreshKey > 0 }),
       ]);
       if (!active) return;
 
@@ -44,7 +46,7 @@ export default function Transactions() {
       .finally(() => { if (active) setLoading(false); });
 
     return () => { active = false; };
-  }, []);
+  }, [refreshKey]);
 
   const byType = useMemo(() => {
     const grouped = {};

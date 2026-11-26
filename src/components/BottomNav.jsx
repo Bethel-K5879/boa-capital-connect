@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, TrendingUp, Landmark, Wallet, MoreHorizontal,
@@ -25,10 +25,29 @@ const MORE = [
   { to: "/profile", label: "Profil & KYC", icon: UserCog },
 ];
 
+// Dernier écran visité par onglet (conservé pendant la session de la WebView)
+const STORAGE_KEY = "boa.tabPaths";
+const lastPaths = (() => {
+  try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+})();
+
+/** Onglet propriétaire d'un écran (la fiche titre appartient à « Marchés »). */
+function tabFor(pathname) {
+  if (pathname.startsWith("/securities/")) return "/markets";
+  return TABS.find((t) => isNavActive(pathname, t.to))?.to ?? null;
+}
+
 export default function BottomNav() {
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
+  const currentTab = tabFor(location.pathname);
+
+  useEffect(() => {
+    if (!currentTab) return;
+    lastPaths[currentTab] = location.pathname + location.search;
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(lastPaths)); } catch { /* stockage indisponible */ }
+  }, [currentTab, location.pathname, location.search]);
 
   const moreActive = MORE.some((m) => isNavActive(location.pathname, m.to));
 
@@ -37,14 +56,16 @@ export default function BottomNav() {
       <nav className="safe-area-bottom fixed bottom-0 left-0 right-0 z-30 select-none border-t border-border bg-card/95 backdrop-blur-md md:hidden">
         <div className="flex h-16 items-stretch justify-around">
           {TABS.map((t) => {
-            const active = isNavActive(location.pathname, t.to);
+            const active = currentTab === t.to;
             const Icon = t.icon;
+            // Onglet actif : retour à sa racine. Sinon : dernier écran visité dans cet onglet.
             return (
               <Link
                 key={t.to}
-                to={t.to}
+                to={active ? t.to : (lastPaths[t.to] || t.to)}
+                replace={active}
                 className={cn(
-                  "relative flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
+                  "relative flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors",
                   active ? "text-brand-blue" : "text-muted-foreground"
                 )}
               >
@@ -59,7 +80,7 @@ export default function BottomNav() {
             type="button"
             onClick={() => setMoreOpen(true)}
             className={cn(
-              "relative flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
+              "relative flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors",
               moreActive ? "text-brand-blue" : "text-muted-foreground"
             )}
           >
@@ -83,7 +104,7 @@ export default function BottomNav() {
                   key={m.to}
                   to={m.to}
                   onClick={() => setMoreOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-3 text-[13px] font-medium transition-colors hover:bg-muted"
+                  className="flex min-h-11 items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-3 text-[13px] font-medium transition-colors hover:bg-muted"
                 >
                   <Icon className="h-4 w-4 text-brand-blue" />
                   <span className="truncate">{m.label}</span>

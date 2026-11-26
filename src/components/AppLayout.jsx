@@ -5,6 +5,8 @@ import MobileHeader from '@/components/MobileHeader';
 import BottomNav from '@/components/BottomNav';
 import SidebarNav from '@/components/layout/SidebarNav';
 import PageLoader from '@/components/layout/PageLoader';
+import PullToRefresh from '@/components/layout/PullToRefresh';
+import PendingOperations from '@/components/layout/PendingOperations';
 import { Menu, X, Bell } from 'lucide-react';
 
 export default function AppLayout() {
@@ -88,11 +90,17 @@ export default function AppLayout() {
         </header>
 
         <main className="flex-1 overflow-x-hidden">
-          <div className="mx-auto w-full max-w-[120rem] animate-fade-in px-4 py-5 pb-28 sm:px-6 sm:py-6 md:pb-10 lg:px-8">
-            <React.Suspense fallback={<PageLoader />}>
-              <Outlet />
-            </React.Suspense>
-          </div>
+          <PullToRefresh>
+            <div className="mx-auto w-full max-w-[120rem] px-4 py-5 pb-28 sm:px-6 sm:py-6 md:pb-10 lg:px-8">
+              <PendingOperations />
+              {/* Transition d'entrée à chaque changement d'écran (désactivée si « réduire les animations ») */}
+              <div key={location.pathname} className="animate-page-in">
+                <React.Suspense fallback={<PageLoader />}>
+                  <Outlet />
+                </React.Suspense>
+              </div>
+            </div>
+          </PullToRefresh>
         </main>
 
         <BottomNav />

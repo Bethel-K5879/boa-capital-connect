@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { formatXOF, formatDate } from '@/lib/finance';
 import { runOperation, isPinError } from '@/lib/operations';
+import { runOptimistic } from '@/lib/optimistic';
+import { toast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -46,19 +48,23 @@ export default function FundSubscriptionDialog({ fund, operation, portfolio, onC
     setSubmitting(true);
     try {
       // PIN, provision/parts, VL appliquée, solde et position : tout est contrôlé côté serveur
-      const res = await runOperation("SUBSCRIPTION", {
-        fund_id: fund.id,
-        operation,
-        payment_method: paymentMethod,
-        amount: amt,
-        pin,
-      });
+      // Affichage immédiat (ligne en cours + solde SGO ajusté), recalé sur la réponse serveur
+      const res = await runOptimistic(
+        { label: `${isSub ? "Souscription" : "Rachat"} · ${fund.name}`, amount: amt, deltas: { SGO: isSub ? -amt : amt } },
+        () => runOperation("SUBSCRIPTION", {
+          fund_id: fund.id,
+          operation,
+          payment_method: paymentMethod,
+          amount: amt,
+          pin,
+        })
+      );
       setShowPin(false);
       setResult({ ref: res.ref, shares: res.shares, settlementDate: res.settlementDate });
     } catch (e) {
       if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
       setShowPin(false);
-      alert("Erreur: " + e.message);
+      toast({ variant: "destructive", title: "Opération refusée", description: e.message });
     } finally {
       setSubmitting(false);
     }
@@ -153,7 +159,8 @@ export default function FundSubscriptionDialog({ fund, operation, portfolio, onC
           <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
             <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">Annuler</Button>
             <Button onClick={() => setShowPin(true)} disabled={!amount || insufficientCash || insufficientParts || submitting}
-              className={`w-full sm:w-auto ${isSub ? "bg-accent hover:brightness-95" : "bg-red-600 hover:bg-red-700"}`}>
+              variant={isSub ? "default" : "destructive"}
+              className={`w-full sm:w-auto ${isSub ? "bg-accent text-accent-foreground hover:brightness-95 hover:bg-accent" : ""}`}>
               {isSub ? "Confirmer la souscription" : "Confirmer le rachat"}
             </Button>
           </DialogFooter>

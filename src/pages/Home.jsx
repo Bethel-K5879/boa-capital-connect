@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useRefreshKey } from '@/lib/refreshRegistry';
 import { base44 } from '@/api/base44Client';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import PageHeader from '@/components/layout/PageHeader';
@@ -15,6 +16,7 @@ export default function Home() {
   const { portfolio, positions, loading, refresh } = usePortfolio();
   const [recentOrders, setRecentOrders] = useState([]);
   const [recentSubs, setRecentSubs] = useState([]);
+  const refreshKey = useRefreshKey();
 
   // Une seule vague de requêtes pour les activités récentes
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function Home() {
       })
       .catch(() => {});
     return () => { active = false; };
-  }, []);
+  }, [refreshKey]);
 
   // Répartition et total recalculés uniquement quand les données changent
   const { sgiPositions, sgoPositions, totals } = useMemo(() => {

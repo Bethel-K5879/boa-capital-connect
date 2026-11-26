@@ -9,6 +9,8 @@ import PageHeader from '@/components/layout/PageHeader';
 import PageLoader from '@/components/layout/PageLoader';
 import Logo from '@/components/brand/Logo';
 import OrderDialog from '@/components/markets/OrderDialog';
+import SecurityMobileList from '@/components/markets/SecurityMobileList';
+import { useRefreshKey } from '@/lib/refreshRegistry';
 import { Search, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
 
 export default function Markets() {
@@ -19,14 +21,15 @@ export default function Markets() {
   const [selected, setSelected] = useState(null);
 
   // Cotations partagées avec la fiche titre : cache 60 s, une seule requête réseau
+  const refreshKey = useRefreshKey();
   useEffect(() => {
     let active = true;
-    loadSecurities()
+    loadSecurities({ force: refreshKey > 0 })
       .then((list) => { if (active) setSecurities(list); })
       .catch(() => {})
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [refreshKey]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -64,7 +67,12 @@ export default function Markets() {
             <CardTitle className="text-[0.9375rem] font-semibold text-foreground">Liste des instruments</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
+            <SecurityMobileList
+              securities={filtered}
+              onOpen={(s) => navigate(`/securities/${s.symbol}`)}
+              onTrade={setSelected}
+            />
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-muted/60 text-[0.6875rem] uppercase tracking-[0.06em] text-muted-foreground">

@@ -45,8 +45,8 @@ export async function loadSecurities({ force = false } = {}) {
 }
 
 /** Retrouve un titre par son symbole, sans requête quand le cache est chaud. */
-export async function loadSecurityBySymbol(symbol) {
-  const list = await loadSecurities();
+export async function loadSecurityBySymbol(symbol, { force = false } = {}) {
+  const list = await loadSecurities({ force });
   const found = list.find((s) => s.symbol === symbol);
   if (found) return found;
   const { items } = await base44.entities.Security.filter({ symbol }, { limit: 1 });
