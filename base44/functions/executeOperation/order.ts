@@ -17,9 +17,14 @@ export async function placeOrder(sr, uid, b) {
   const isMarket = b.order_type === "MARCHE";
   const limitPrice = isMarket ? null : positiveInt(b.limit_price);
   if (!isMarket && !limitPrice) return fail("Prix limite invalide.");
-  const execPrice = isMarket ? security.last_price : limitPrice;
-  const estAmt = qty * execPrice;
   const isBuy = b.side === "ACHAT";
+  // Exécution toujours au cours serveur ; un ordre limité n'est exécuté que s'il est exécutable à ce cours
+  const execPrice = security.last_price;
+  if (!Number.isInteger(execPrice) || execPrice <= 0) return fail("Cours indisponible pour ce titre.");
+  if (!isMarket && (isBuy ? limitPrice < execPrice : limitPrice > execPrice)) {
+    return fail(`Prix limite non atteint : le cours actuel est de ${execPrice} XOF.`);
+  }
+  const estAmt = qty * execPrice;
 
   const pf = await getOrCreatePortfolio(sr, uid);
   if (isBuy && estAmt > (pf.sgi_cash_balance || 0)) return fail("Provision insuffisante sur le compte espèces SGI.");
