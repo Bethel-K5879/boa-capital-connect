@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { formatXOF } from '@/lib/finance';
-import { runOperation } from '@/lib/operations';
+import { runOperation, isPinError } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,20 +21,22 @@ export default function CashModal({ entity, portfolio, onClose, onDone }) {
   const balance = isSgi ? portfolio?.sgi_cash_balance : portfolio?.sgo_cash_balance;
   const amt = parseInt(amount) || 0;
 
-  async function handleConfirm() {
+  async function handleConfirm(pin) {
     setSubmitting(true);
     try {
-      // Retrait : provision vérifiée et débit côté serveur. Dépôt : crédité uniquement après confirmation.
-      await runOperation("CASH", { wallet: entity, direction, amount: amt, channel: source });
+      // PIN vérifié côté serveur. Retrait : provision vérifiée et débit. Dépôt : crédité uniquement après confirmation.
+      await runOperation("CASH", { wallet: entity, direction, amount: amt, channel: source, pin });
+      setShowPin(false);
       if (direction === "CREDIT") {
         alert("Dépôt enregistré. Votre compte sera crédité dès la confirmation du paiement.");
       }
       onDone();
     } catch (e) {
+      if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
+      setShowPin(false);
       alert("Erreur: " + e.message);
     } finally {
       setSubmitting(false);
-      setShowPin(false);
     }
   }
 

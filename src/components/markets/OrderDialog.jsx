@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { formatXOF } from '@/lib/finance';
-import { runOperation } from '@/lib/operations';
+import { runOperation, isPinError } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,24 +24,27 @@ export default function OrderDialog({ security, onClose }) {
 
   const estAmount = (parseInt(quantity) || 0) * (orderType === "MARCHE" ? security.last_price : (parseInt(limitPrice) || 0));
 
-  async function handleConfirm() {
+  async function handleConfirm(pin) {
     if (submitting) return;
     setSubmitting(true);
     try {
-      // Contrôles pré-trade, exécution, solde et position appliqués côté serveur
+      // PIN, contrôles pré-trade, exécution, solde et position appliqués côté serveur
       const res = await runOperation("ORDER", {
         symbol: security.symbol,
         side,
         order_type: orderType,
         quantity: parseInt(quantity) || 0,
         limit_price: orderType === "MARCHE" ? null : parseInt(limitPrice) || null,
+        pin,
       });
+      setShowPin(false);
       setResult({ status: res.status, ref: res.ref });
     } catch (e) {
+      if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
+      setShowPin(false);
       setResult({ status: "ERROR", error: e.message });
     } finally {
       setSubmitting(false);
-      setShowPin(false);
     }
   }
 

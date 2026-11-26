@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
 import { accountAction } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,20 +10,24 @@ const UMOA_COUNTRIES = ["Côte d'Ivoire", "Sénégal", "Mali", "Burkina Faso", "
 
 /** Soumission KYC digitalisée (conformité LCB-FT). */
 export default function KycDialog({ portfolio, onClose, onDone }) {
-  const [fullName, setFullName] = useState("");
-  const [idNumber, setIdNumber] = useState("");
-  const [country, setCountry] = useState("Côte d'Ivoire");
+  const [fullName, setFullName] = useState(portfolio?.kyc_full_name || "");
+  const [idNumber, setIdNumber] = useState(portfolio?.kyc_id_number || "");
+  const [country, setCountry] = useState(portfolio?.kyc_country || "Côte d'Ivoire");
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const locked = portfolio?.kyc_status === "VALIDE";
 
   async function handleSubmit() {
+    if (fullName.trim().length < 3) { setError("Saisissez votre nom complet."); return; }
+    if (idNumber.trim().length < 5) { setError("Saisissez le numéro de votre pièce d'identité."); return; }
     setSubmitting(true);
+    setError("");
     try {
-      // Soumission → statut EN_COURS posé côté serveur ; validation réservée à un administrateur
-      await accountAction("submit_kyc");
-      await base44.auth.updateMe({ full_name: fullName || undefined });
+      // Informations saisies par l'utilisateur → statut EN_COURS ; validation réservée à un administrateur
+      await accountAction("submit_kyc", { full_name: fullName, id_number: idNumber, country });
       onDone();
     } catch (e) {
-      alert("Erreur: " + e.message);
+      setError(e.message);
     } finally {
       setSubmitting(false);
     }
@@ -40,15 +43,15 @@ export default function KycDialog({ portfolio, onClose, onDone }) {
         <div className="space-y-4">
           <div>
             <Label className="text-xs">Nom complet</Label>
-            <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Nom et prénom" className="mt-1" />
+            <Input value={fullName} disabled={locked} onChange={(e) => setFullName(e.target.value)} placeholder="Nom et prénom" className="mt-1" />
           </div>
           <div>
             <Label className="text-xs">Numéro de pièce d'identité</Label>
-            <Input value={idNumber} onChange={(e) => setIdNumber(e.target.value)} placeholder="CNI / Passeport" className="mt-1" />
+            <Input value={idNumber} disabled={locked} onChange={(e) => setIdNumber(e.target.value)} placeholder="CNI / Passeport" className="mt-1" />
           </div>
           <div>
             <Label className="text-xs">Pays de résidence (UMOA)</Label>
-            <Select value={country} onValueChange={setCountry}>
+            <Select value={country} onValueChange={setCountry} disabled={locked}>
               <SelectTrigger className="w-full mt-1">
                 <SelectValue placeholder="Sélectionner un pays" />
               </SelectTrigger>
@@ -57,6 +60,7 @@ export default function KycDialog({ portfolio, onClose, onDone }) {
               </SelectContent>
             </Select>
           </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
           <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
             📋 Les documents justificatifs (CNI, justificatif de domicile) seront demandés dans le flux complet.
             Vérification CENTIF et validation AMF-UMOA.
@@ -64,7 +68,11 @@ export default function KycDialog({ portfolio, onClose, onDone }) {
         </div>
         <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
           <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">Annuler</Button>
-          <Button onClick={handleSubmit} disabled={submitting} className="w-full sm:w-auto bg-brand-blue hover:bg-brand-blue-deep">Soumettre le KYC</Button>
+          {!locked && (
+            <Button onClick={handleSubmit} disabled={submitting} className="w-full sm:w-auto bg-brand-blue hover:bg-brand-blue-deep">
+              {submitting ? "Envoi..." : "Soumettre le KYC"}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

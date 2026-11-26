@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import StatusBadge from '@/components/brand/StatusBadge';
 
 /** Carte d'état d'un dispositif de sécurité (KYC, 2FA, PIN). */
-export default function SecurityCard({ icon: Icon, title, status, description, onAction, actionLabel }) {
+export default function SecurityCard({ icon: Icon, title, status, description, onAction, actionLabel, disabled = false }) {
   const ok = status === "VALIDE";
   return (
     <Card>
@@ -17,7 +17,7 @@ export default function SecurityCard({ icon: Icon, title, status, description, o
         </div>
         <p className="font-medium text-sm">{title}</p>
         <p className="text-xs text-muted-foreground mt-0.5 mb-3">{description}</p>
-        <Button variant="outline" size="sm" className="w-full" onClick={onAction}>{actionLabel}</Button>
+        <Button variant="outline" size="sm" className="w-full" onClick={onAction} disabled={disabled}>{actionLabel}</Button>
       </CardContent>
     </Card>
   );

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { formatXOF, formatDate } from '@/lib/finance';
-import { runOperation } from '@/lib/operations';
+import { runOperation, isPinError } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -42,22 +42,25 @@ export default function FundSubscriptionDialog({ fund, operation, portfolio, onC
     return d.toISOString().split("T")[0];
   }, [fund.settlement_delay_days]);
 
-  async function handleConfirm() {
+  async function handleConfirm(pin) {
     setSubmitting(true);
     try {
-      // Contrôles provision/parts, VL appliquée, solde et position : tout est calculé côté serveur
+      // PIN, provision/parts, VL appliquée, solde et position : tout est contrôlé côté serveur
       const res = await runOperation("SUBSCRIPTION", {
         fund_id: fund.id,
         operation,
         payment_method: paymentMethod,
         amount: amt,
+        pin,
       });
+      setShowPin(false);
       setResult({ ref: res.ref, shares: res.shares, settlementDate: res.settlementDate });
     } catch (e) {
+      if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
+      setShowPin(false);
       alert("Erreur: " + e.message);
     } finally {
       setSubmitting(false);
-      setShowPin(false);
     }
   }
 

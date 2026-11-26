@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { formatXOF } from '@/lib/finance';
-import { runOperation } from '@/lib/operations';
+import { runOperation, isPinError } from '@/lib/operations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,11 +29,11 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
   const insufficient = !isDeposit && amt > balance;
   const blocked = !amt || !phoneValid || insufficient || submitting;
 
-  async function handleConfirm() {
+  async function handleConfirm(pin) {
     if (submitting) return;
     setSubmitting(true);
     try {
-      // Retrait : provision vérifiée et débit côté serveur. Dépôt : en attente de confirmation de l'opérateur.
+      // PIN vérifié côté serveur. Retrait : provision vérifiée et débit. Dépôt : en attente de confirmation de l'opérateur.
       const res = await runOperation("CASH", {
         wallet,
         direction,
@@ -41,14 +41,17 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
         channel: "MOBILE_MONEY",
         provider: provider.value,
         phone,
+        pin,
       });
+      setShowPin(false);
       setResult({ ref: res.ref });
       onDone?.();
     } catch (e) {
+      if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
+      setShowPin(false);
       alert("Erreur: " + e.message);
     } finally {
       setSubmitting(false);
-      setShowPin(false);
     }
   }
 

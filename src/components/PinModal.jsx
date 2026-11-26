@@ -6,11 +6,9 @@ import { ShieldCheck, Lock } from 'lucide-react';
 /**
  * Modale de saisie du PIN transactionnel.
  * Obligatoire avant toute opération financière (ordre, souscription, rachat, arbitrage, cash-out).
- * Le PIN est simulé côté client (4 chiffres) — en production: validation serveur + horodatage certifié.
- *
- * pinValue: valeur attendue (simulée). Par défaut "0000" tant que l'utilisateur ne l'a pas défini.
+ * Le PIN est transmis avec l'opération et vérifié côté serveur ; onConfirm(pin) rejette en cas de PIN refusé.
  */
-export default function PinModal({ open, onClose, onConfirm, title = "Confirmation PIN transactionnel", description = "Saisissez votre PIN à 4 chiffres pour valider cette opération.", pinValue = "0000" }) {
+export default function PinModal({ open, onClose, onConfirm, title = "Confirmation PIN transactionnel", description = "Saisissez votre PIN à 4 chiffres pour valider cette opération." }) {
   const [digits, setDigits] = useState(["", "", "", ""]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,16 +53,14 @@ export default function PinModal({ open, onClose, onConfirm, title = "Confirmati
       setError("Veuillez saisir les 4 chiffres.");
       return;
     }
-    if (pin !== pinValue) {
-      setError("PIN incorrect. Réessayez.");
-      setDigits(["", "", "", ""]);
-      refs.current[0]?.focus();
-      return;
-    }
     busyRef.current = true;
     setBusy(true);
     try {
-      await onConfirm();
+      await onConfirm(pin);
+    } catch (e) {
+      setError(e.message);
+      setDigits(["", "", "", ""]);
+      setTimeout(() => refs.current[0]?.focus(), 50);
     } finally {
       busyRef.current = false;
       setBusy(false);

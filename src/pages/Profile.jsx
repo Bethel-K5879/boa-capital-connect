@@ -62,7 +62,8 @@ export default function Profile() {
           status={portfolio?.two_fa_enabled ? "VALIDE" : "NON_SOUMIS"}
           description="Authentification à deux facteurs"
           onAction={() => {}}
-          actionLabel="Gérer"
+          actionLabel="Bientôt disponible"
+          disabled
         />
         <SecurityCard
           icon={Lock}
@@ -104,7 +105,7 @@ export default function Profile() {
       <AccountDeletion />
 
       {showKyc && <KycDialog portfolio={portfolio} onClose={() => setShowKyc(false)} onDone={() => { refresh(); setShowKyc(false); }} />}
-      {showPin && <PinSetupDialog onClose={() => setShowPin(false)} onDone={() => { refresh(); setShowPin(false); }} />}
+      {showPin && <PinSetupDialog hasPin={!!portfolio?.pin_set} onClose={() => setShowPin(false)} onDone={() => { refresh(); setShowPin(false); }} />}
     </div>
   );
 }

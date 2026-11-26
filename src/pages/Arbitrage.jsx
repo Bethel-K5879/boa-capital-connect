@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { loadFunds } from '@/lib/fundCatalog';
 import { formatXOF } from '@/lib/finance';
-import { runOperation } from '@/lib/operations';
+import { runOperation, isPinError } from '@/lib/operations';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,22 +39,25 @@ export default function Arbitrage() {
   const destEntity = isOpcvmToTitres ? "SGI" : "SGO";
   const sourceBalance = isOpcvmToTitres ? sgoCash : sgiCash;
 
-  async function handleConfirm() {
+  async function handleConfirm(pin) {
     setSubmitting(true);
     try {
-      // Provision, statut et transfert des soldes appliqués côté serveur
+      // PIN, provision, statut et transfert des soldes contrôlés côté serveur
       const res = await runOperation("ARBITRAGE", {
         direction,
         fund_id: isOpcvmToTitres ? fundId : null,
         amount: amt,
+        pin,
       });
       refresh();
+      setShowPin(false);
       setResult({ ref: res.ref, status: res.status });
     } catch (e) {
+      if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
+      setShowPin(false);
       alert("Erreur: " + e.message);
     } finally {
       setSubmitting(false);
-      setShowPin(false);
     }
   }
 

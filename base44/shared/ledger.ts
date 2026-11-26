@@ -37,8 +37,8 @@ export async function getOrCreatePortfolio(sr, uid) {
     sgi_cash_balance: 0,
     sgo_cash_balance: 0,
     kyc_status: "NON_SOUMIS",
-    pin_set: true,
-    two_fa_enabled: true,
+    pin_set: false,
+    two_fa_enabled: false,
   });
 }
 
