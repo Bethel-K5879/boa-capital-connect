@@ -29,6 +29,7 @@ const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 import ProtectedRoute from '@/components/ProtectedRoute';
 import PageLoader from '@/components/layout/PageLoader';
+import OnboardingGate from '@/components/onboarding/OnboardingGate';
 // Add page imports here
 
 const RouteFallback = () => <PageLoader />;
@@ -92,6 +93,7 @@ function App() {
           <Router>
             <ScrollToTop />
             <AuthenticatedApp />
+            <OnboardingGate />
           </Router>
           <Toaster />
         </QueryClientProvider>
