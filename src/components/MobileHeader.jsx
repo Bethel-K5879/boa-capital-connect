@@ -47,7 +47,7 @@ export default function MobileHeader({ onOpenMenu, user }) {
   }
 
   return (
-    <header className="safe-area-top sticky top-0 z-30 select-none bg-background/85 backdrop-blur-md md:hidden">
+    <header className="safe-area-top sticky top-0 z-30 select-none bg-background/85 backdrop-blur-md sm:hidden">
       <div className="flex h-14 items-center justify-between gap-2 px-4">
         <div className="flex min-w-0 items-center gap-1">
           {!isRoot && (

@@ -53,7 +53,7 @@ export default function BottomNav() {
 
   return (
     <>
-      <nav className="safe-area-bottom fixed bottom-0 left-0 right-0 z-30 select-none border-t border-border bg-card/95 backdrop-blur-md md:hidden">
+      <nav className="safe-area-bottom fixed bottom-0 left-0 right-0 z-30 select-none border-t border-border bg-card/95 backdrop-blur-md sm:hidden">
         <div className="flex h-16 items-stretch justify-around">
           {TABS.map((t) => {
             const active = currentTab === t.to;

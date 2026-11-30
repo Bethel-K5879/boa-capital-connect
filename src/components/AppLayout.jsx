@@ -23,7 +23,7 @@ export default function AppLayout() {
   return (
     <div className="flex min-h-[100dvh] bg-background">
       {/* Rail tablette */}
-      <aside className="sticky top-0 hidden h-[100dvh] w-[84px] shrink-0 md:flex lg:hidden">
+      <aside className="sticky top-0 hidden h-[100dvh] w-[84px] shrink-0 sm:flex lg:hidden">
         <SidebarNav pathname={location.pathname} compact />
       </aside>
 
@@ -58,10 +58,10 @@ export default function AppLayout() {
         <MobileHeader onOpenMenu={() => setMobileOpen(true)} user={user} />
 
         {/* En-tête bureau */}
-        <header className="sticky top-0 z-30 hidden h-[72px] select-none items-center justify-between gap-4 bg-background/80 px-8 backdrop-blur-md md:flex">
+        <header className="sticky top-0 z-30 hidden h-[72px] select-none items-center justify-between gap-4 bg-background/80 px-8 backdrop-blur-md sm:flex">
           <div className="flex items-center gap-3">
             <button
-              className="-ml-2 rounded-lg p-2 hover:bg-muted md:hidden lg:hidden"
+              className="hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Ouvrir le menu"
             >
@@ -91,7 +91,7 @@ export default function AppLayout() {
 
         <main className="flex-1 overflow-x-hidden">
           <PullToRefresh>
-            <div className="mx-auto w-full max-w-[120rem] px-4 py-5 pb-28 sm:px-6 sm:py-6 md:pb-10 lg:px-8">
+            <div className="mx-auto w-full max-w-[120rem] px-4 py-5 pb-28 sm:px-6 sm:py-6 sm:pb-10 lg:px-8">
               <PendingOperations />
               {/* Transition d'entrée à chaque changement d'écran (désactivée si « réduire les animations ») */}
               <div key={location.pathname} className="animate-page-in">
