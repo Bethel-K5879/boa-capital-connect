@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Menu } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
 
 const ROOT_TITLES = {
@@ -23,7 +23,7 @@ function parentPath(pathname) {
   return "/";
 }
 
-export default function MobileHeader({ onOpenMenu, user }) {
+export default function MobileHeader({ user }) {
   const navigate = useNavigate();
   const location = useLocation();
   const isRoot = Object.prototype.hasOwnProperty.call(ROOT_TITLES, location.pathname);
@@ -72,13 +72,6 @@ export default function MobileHeader({ onOpenMenu, user }) {
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-blue-deep text-xs font-semibold text-white">
             {initials}
           </div>
-          <button
-            onClick={onOpenMenu}
-            className="-mr-3 flex h-11 w-11 items-center justify-center rounded-lg transition active:scale-95 hover:bg-muted"
-            aria-label="Ouvrir le menu"
-          >
-            <Menu className="h-5 w-5 text-foreground" />
-          </button>
         </div>
       </div>
     </header>

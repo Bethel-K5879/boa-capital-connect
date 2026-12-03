@@ -10,6 +10,7 @@ import PageLoader from '@/components/layout/PageLoader';
 import Logo from '@/components/brand/Logo';
 import OrderDialog from '@/components/markets/OrderDialog';
 import SecurityMobileList from '@/components/markets/SecurityMobileList';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRefreshKey } from '@/lib/refreshRegistry';
 import { Search, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
 
@@ -18,6 +19,8 @@ export default function Markets() {
   const [securities, setSecurities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [country, setCountry] = useState("all");
+  const [sector, setSector] = useState("all");
   const [selected, setSelected] = useState(null);
 
   // Cotations partagées avec la fiche titre : cache 60 s, une seule requête réseau
@@ -31,13 +34,24 @@ export default function Markets() {
     return () => { active = false; };
   }, [refreshKey]);
 
+  const countries = useMemo(
+    () => [...new Set(securities.map((s) => s.country).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")),
+    [securities]
+  );
+  const sectors = useMemo(
+    () => [...new Set(securities.map((s) => s.sector).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")),
+    [securities]
+  );
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return securities;
-    return securities.filter(s =>
-      s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)
-    );
-  }, [securities, search]);
+    return securities.filter((s) => {
+      const matchSearch = !q || s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q);
+      const matchCountry = country === "all" || s.country === country;
+      const matchSector = sector === "all" || s.sector === sector;
+      return matchSearch && matchCountry && matchSector;
+    });
+  }, [securities, search, country, sector]);
 
   if (loading) return <PageLoader />;
 
@@ -50,14 +64,40 @@ export default function Markets() {
         entity="SGI"
       />
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          placeholder="Rechercher un titre (symbole ou nom)..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-10 max-w-md"
-        />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative w-full sm:max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="Rechercher un titre (symbole ou nom)..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center">
+          <Select value={country} onValueChange={setCountry}>
+            <SelectTrigger className="sm:w-48" aria-label="Filtrer par pays">
+              <SelectValue placeholder="Pays" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les pays</SelectItem>
+              {countries.map((c) => (
+                <SelectItem key={c} value={c}>{c}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={sector} onValueChange={setSector}>
+            <SelectTrigger className="sm:w-56" aria-label="Filtrer par secteur">
+              <SelectValue placeholder="Secteur" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les secteurs</SelectItem>
+              {sectors.map((s) => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
