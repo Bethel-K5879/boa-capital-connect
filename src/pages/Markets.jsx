@@ -12,7 +12,8 @@ import OrderDialog from '@/components/markets/OrderDialog';
 import SecurityMobileList from '@/components/markets/SecurityMobileList';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRefreshKey } from '@/lib/refreshRegistry';
-import { Search, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
+import { Search, ArrowUpRight, ArrowDownRight, Minus, RefreshCw } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 
 export default function Markets() {
   const navigate = useNavigate();
@@ -25,14 +26,43 @@ export default function Markets() {
 
   // Cotations partagées avec la fiche titre : cache 60 s, une seule requête réseau
   const refreshKey = useRefreshKey();
+  const [syncing, setSyncing] = useState(false);
+  const [syncedAt, setSyncedAt] = useState(null);
+
+  // Synchronise les cours réels depuis la BRVM, puis recharge la liste
+  const syncQuotes = async () => {
+    setSyncing(true);
+    try {
+      const { data } = await base44.functions.invoke('syncMarketQuotes', {});
+      if (data?.updatedAt) setSyncedAt(data.updatedAt);
+    } catch {
+      // BRVM injoignable : les derniers cours connus restent affichés
+    }
+    const list = await loadSecurities({ force: true }).catch(() => []);
+    setSecurities(list);
+    setSyncing(false);
+    setLoading(false);
+  };
+
   useEffect(() => {
-    let active = true;
-    loadSecurities({ force: refreshKey > 0 })
-      .then((list) => { if (active) setSecurities(list); })
-      .catch(() => {})
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    syncQuotes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshKey]);
+
+  // Rafraîchissement automatique aligné sur la BRVM (différé 15 min)
+  useEffect(() => {
+    const id = setInterval(async () => {
+      try {
+        const { data } = await base44.functions.invoke('syncMarketQuotes', {});
+        if (data?.updatedAt) setSyncedAt(data.updatedAt);
+        const list = await loadSecurities({ force: true });
+        setSecurities(list);
+      } catch {
+        // silencieux : on réessaiera au prochain cycle
+      }
+    }, 60000);
+    return () => clearInterval(id);
+  }, []);
 
   const countries = useMemo(
     () => [...new Set(securities.map((s) => s.country).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")),
@@ -176,7 +206,19 @@ export default function Markets() {
           <CardContent className="space-y-4 text-sm">
             <div className="rounded-xl bg-muted p-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Mode de cotation</p>
-              <p className="text-sm">Différé</p>
+              <p className="text-sm">Différé 15 min · source brvm.org</p>
+            </div>
+            <div className="rounded-xl bg-muted p-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Synchronisation</p>
+              <p className="text-sm">
+                {syncedAt
+                  ? `Cours mis à jour à ${new Date(syncedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
+                  : "En attente de la BRVM"}
+              </p>
+              <Button size="sm" variant="outline" className="mt-2 w-full" onClick={syncQuotes} disabled={syncing}>
+                <RefreshCw className={syncing ? "animate-spin" : ""} />
+                {syncing ? "Synchronisation…" : "Actualiser les cours"}
+              </Button>
             </div>
             <div className="rounded-xl bg-muted p-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Place</p>

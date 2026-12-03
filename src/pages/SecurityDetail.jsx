@@ -115,8 +115,8 @@ export default function SecurityDetail() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             <Quote label="Clôture précédente" value={formatXOF(security.previous_close)} />
-            <Quote label="Plus haut du jour" value={formatXOF(security.day_high)} />
-            <Quote label="Plus bas du jour" value={formatXOF(security.day_low)} />
+            <Quote label="Plus haut observé" value={formatXOF(security.day_high)} />
+            <Quote label="Plus bas observé" value={formatXOF(security.day_low)} />
             <Quote label="Volume échangé" value={security.volume ? security.volume.toLocaleString("fr-FR") : "—"} />
           </div>
         </CardContent>

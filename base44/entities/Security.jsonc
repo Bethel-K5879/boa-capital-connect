@@ -45,6 +45,11 @@
     "is_active": {
       "type": "boolean",
       "default": true
+    },
+    "quotes_updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Derni\u00e8re synchronisation du cours avec la BRVM"
     }
   },
   "required": [
