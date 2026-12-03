@@ -81,7 +81,7 @@ export default function SecurityDetail() {
             <EntityBadge entity="SGI" />
           </div>
           <h1 className="text-2xl font-bold text-brand-blue">{security.name}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{security.symbol} · BRVM · Cotation différée</p>
+          <p className="text-sm text-muted-foreground mt-1">{security.symbol} · BRVM{security.country ? ` · ${security.country}` : ""} · Cotation différée</p>
         </div>
         <Button onClick={() => setShowOrder(true)} className="bg-brand-blue hover:bg-brand-blue-deep w-full sm:w-auto">
           <TrendingUp className="w-4 h-4 mr-2" /> Passer un ordre

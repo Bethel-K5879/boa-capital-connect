@@ -24,6 +24,8 @@ export default function OnboardingFlow({ onFinish }) {
 
   return (
     <div className="fixed inset-0 z-[100] flex flex-col bg-background safe-area-top safe-area-bottom">
+      {/* Léger dézoom sur téléphone pour une vue d'ensemble confortable */}
+      <div className="flex min-h-0 flex-1 origin-center scale-[0.92] flex-col sm:scale-100">
       <header className="flex items-center justify-between px-5 py-4 sm:px-8">
         <Logo variant="connect" size="sm" />
         {!isLast && (
@@ -70,6 +72,7 @@ export default function OnboardingFlow({ onFinish }) {
           <ArrowRight aria-hidden="true" />
         </Button>
       </footer>
+      </div>
     </div>
   );
 }

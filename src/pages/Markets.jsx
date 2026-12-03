@@ -100,6 +100,7 @@ export default function Markets() {
                         </td>
                         <td className="px-4 py-3 hidden sm:table-cell">
                           <span className="text-xs text-muted-foreground">{s.sector}</span>
+                          {s.country && <p className="text-[11px] text-muted-foreground/80">{s.country}</p>}
                         </td>
                         <td className="tnum px-4 py-3 text-right font-medium">{formatXOF(s.last_price)}</td>
                         <td className="px-4 py-3 text-right">

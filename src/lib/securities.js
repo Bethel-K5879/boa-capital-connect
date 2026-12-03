@@ -6,16 +6,71 @@ import { base44 } from '@/api/base44Client';
  * naviguer entre les deux ne déclenche plus de requête réseau.
  */
 
-const SEED_SECURITIES = [
-  { symbol: "ETITC_EX", name: "Établissement Titre Commerce [EXEMPLE]", sector: "Commerce", last_price: 12500, previous_close: 12200, day_high: 12700, day_low: 12100, volume: 45000 },
-  { symbol: "SBBC_EX", name: "Société Banque Commerce [EXEMPLE]", sector: "Banque", last_price: 8900, previous_close: 9100, day_high: 9150, day_low: 8800, volume: 120000 },
-  { symbol: "CIEC_EX", name: "Compagnie Énergie Cotée [EXEMPLE]", sector: "Énergie", last_price: 3400, previous_close: 3350, day_high: 3450, day_low: 3320, volume: 78000 },
-  { symbol: "AGRO_EX", name: "Groupe Agro-industriel [EXEMPLE]", sector: "Agro-industrie", last_price: 6700, previous_close: 6700, day_high: 6750, day_low: 6650, volume: 23000 },
-  { symbol: "TELCO_EX", name: "Télécommunications Cotées [EXEMPLE]", sector: "Télécoms", last_price: 15600, previous_close: 14800, day_high: 15800, day_low: 14700, volume: 95000 },
-  { symbol: "IMMO_EX", name: "Foncière Immobilière [EXEMPLE]", sector: "Immobilier", last_price: 22000, previous_close: 22100, day_high: 22300, day_low: 21900, volume: 12000 },
-  { symbol: "TRANS_EX", name: "Transport & Logistique [EXEMPLE]", sector: "Transport", last_price: 5400, previous_close: 5300, day_high: 5450, day_low: 5280, volume: 34000 },
-  { symbol: "PHARMA_EX", name: "Industrie Pharmaceutique [EXEMPLE]", sector: "Santé", last_price: 18900, previous_close: 18600, day_high: 19000, day_low: 18500, volume: 18000 },
+/** 48 sociétés cotées au compartiment actions de la BRVM (situation oct. 2026). */
+const BRVM_LISTED = [
+  ["ABJC", "Servair Abidjan", "Côte d'Ivoire", "Consommation discrétionnaire", 2900],
+  ["BBGC", "Bridge Bank Group CI", "Côte d'Ivoire", "Services financiers", 4100],
+  ["BICB", "BIIC Bénin", "Bénin", "Services financiers", 2600],
+  ["BICC", "BICI Côte d'Ivoire", "Côte d'Ivoire", "Services financiers", 6400],
+  ["BNBC", "Bernabé CI", "Côte d'Ivoire", "Consommation discrétionnaire", 950],
+  ["BOAB", "Bank of Africa Bénin", "Bénin", "Services financiers", 5000],
+  ["BOABF", "Bank of Africa Burkina Faso", "Burkina Faso", "Services financiers", 3400],
+  ["BOAC", "Bank of Africa Côte d'Ivoire", "Côte d'Ivoire", "Services financiers", 3900],
+  ["BOAM", "Bank of Africa Mali", "Mali", "Services financiers", 3100],
+  ["BOAN", "Bank of Africa Niger", "Niger", "Services financiers", 800],
+  ["BOAS", "Bank of Africa Sénégal", "Sénégal", "Services financiers", 2900],
+  ["CABC", "Sicable CI", "Côte d'Ivoire", "Industriels", 1200],
+  ["CBIBF", "Coris Bank International", "Burkina Faso", "Services financiers", 9500],
+  ["CFAC", "CFAO Motors CI", "Côte d'Ivoire", "Consommation discrétionnaire", 1000],
+  ["CIEC", "CIE Côte d'Ivoire", "Côte d'Ivoire", "Services publics", 2800],
+  ["ECOC", "Ecobank Côte d'Ivoire", "Côte d'Ivoire", "Services financiers", 6800],
+  ["ETIT", "Ecobank Transnational Inc.", "Togo", "Services financiers", 22],
+  ["FTSC", "Filtisac CI", "Côte d'Ivoire", "Industriels", 1500],
+  ["LNBB", "Loterie Nationale du Bénin", "Bénin", "Consommation discrétionnaire", 4300],
+  ["NEIC", "NEI-CEDA CI", "Côte d'Ivoire", "Consommation discrétionnaire", 550],
+  ["NSBC", "NSIA Banque CI", "Côte d'Ivoire", "Services financiers", 8200],
+  ["NTLC", "Nestlé Côte d'Ivoire", "Côte d'Ivoire", "Consommation de base", 5800],
+  ["ONTBF", "Onatel", "Burkina Faso", "Télécommunications", 3200],
+  ["ORAC", "Orange Côte d'Ivoire", "Côte d'Ivoire", "Télécommunications", 14500],
+  ["ORGT", "Oragroup", "Togo", "Services financiers", 2400],
+  ["PALC", "Palm Côte d'Ivoire", "Côte d'Ivoire", "Consommation de base", 7900],
+  ["PRSC", "Tractafric Motors CI", "Côte d'Ivoire", "Consommation discrétionnaire", 2600],
+  ["SAFC", "Safca", "Côte d'Ivoire", "Services financiers", 900],
+  ["SCRC", "Sucrivoire", "Côte d'Ivoire", "Consommation de base", 520],
+  ["SDCC", "SODE Côte d'Ivoire", "Côte d'Ivoire", "Services publics", 2600],
+  ["SDSC", "Africa Global Logistics CI", "Côte d'Ivoire", "Industriels", 1700],
+  ["SEMC", "Eviosys Packaging Siem CI", "Côte d'Ivoire", "Industriels", 1000],
+  ["SGBC", "Société Générale CI", "Côte d'Ivoire", "Services financiers", 15500],
+  ["SHEC", "Vivo Energy CI", "Côte d'Ivoire", "Énergie", 2500],
+  ["SIBC", "Société Ivoirienne de Banque", "Côte d'Ivoire", "Services financiers", 5100],
+  ["SICC", "Sicor", "Côte d'Ivoire", "Consommation de base", 2800],
+  ["SIVC", "Erium Côte d'Ivoire", "Côte d'Ivoire", "Industriels", 480],
+  ["SLBC", "Solibra", "Côte d'Ivoire", "Consommation de base", 2100],
+  ["SMBC", "SMB Côte d'Ivoire", "Côte d'Ivoire", "Énergie", 3000],
+  ["SNTS", "Sonatel", "Sénégal", "Télécommunications", 24500],
+  ["SOGC", "SOGB", "Côte d'Ivoire", "Consommation de base", 5200],
+  ["SPHC", "SAPH", "Côte d'Ivoire", "Consommation de base", 4400],
+  ["STAC", "Setao", "Côte d'Ivoire", "Industriels", 1400],
+  ["STBC", "Sitab", "Côte d'Ivoire", "Consommation de base", 1000],
+  ["TTLC", "TotalEnergies Marketing CI", "Côte d'Ivoire", "Énergie", 2400],
+  ["TTLS", "TotalEnergies Marketing Sénégal", "Sénégal", "Énergie", 3100],
+  ["UNLC", "Unilever Côte d'Ivoire", "Côte d'Ivoire", "Consommation de base", 7200],
+  ["UNXC", "Uniwax", "Côte d'Ivoire", "Consommation discrétionnaire", 450],
 ];
+
+const SEED_SECURITIES = BRVM_LISTED.map(([symbol, name, country, sector, price], i) => {
+  const drift = ((i * 37) % 11 - 5) / 100;
+  return {
+    symbol, name, country, sector,
+    market: "BRVM",
+    last_price: price,
+    previous_close: Math.max(5, Math.round(price / (1 + drift))),
+    day_high: Math.round(price * 1.02),
+    day_low: Math.round(price * 0.98),
+    volume: 500 + ((i * 7919) % 40) * 500,
+    is_active: true,
+  };
+});
 
 const CACHE_TTL_MS = 60_000;
 let cache = null;

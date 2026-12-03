@@ -10,7 +10,7 @@ const float = (delay) => ({
 export default function OnboardingIllustration({ slide }) {
   const { icon: Icon, chips, tone } = slide;
   return (
-    <div className="relative mx-auto flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72">
+    <div className="relative mx-auto flex h-56 w-56 items-center justify-center sm:h-72 sm:w-72">
       <motion.div
         className={cn("absolute inset-0 rounded-full opacity-60", tone.soft)}
         animate={{ scale: [1, 1.06, 1] }}
