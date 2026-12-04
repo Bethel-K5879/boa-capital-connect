@@ -7,13 +7,9 @@ const ROOT_TITLES = {
   "/": "Tableau de bord",
   "/markets": "Marchés",
   "/funds": "Fonds",
-  "/account": "Compte",
-  "/deposits": "Dépôts & retraits",
-  "/my-subscriptions": "Mes souscriptions",
+  "/account": "Mon compte",
   "/arbitrage": "Arbitrage",
-  "/transactions": "Historique",
   "/history": "Piste d'audit",
-  "/profile": "Profil",
 };
 
 /** Écran parent utilisé quand il n'y a pas d'historique dans l'app (lien direct, démarrage à froid). */

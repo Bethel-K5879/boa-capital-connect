@@ -4,7 +4,6 @@ import { useAuth } from '@/lib/AuthContext';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import PageHeader from '@/components/layout/PageHeader';
 import PageLoader from '@/components/layout/PageLoader';
 import SecurityCard from '@/components/profile/SecurityCard';
 import ComplianceRow from '@/components/profile/ComplianceRow';
@@ -13,7 +12,8 @@ import PinSetupDialog from '@/components/profile/PinSetupDialog';
 import AccountDeletion from '@/components/AccountDeletion';
 import { ShieldCheck, Lock, Smartphone, FileCheck, Fingerprint, KeyRound, AlertCircle, LogOut } from 'lucide-react';
 
-export default function Profile() {
+/** Onglet « Profil & sécurité » de l'espace Mon compte. */
+export default function ProfileTab() {
   const { user } = useAuth();
   const { portfolio, loading, refresh } = usePortfolio();
   const [showKyc, setShowKyc] = useState(false);
@@ -23,16 +23,10 @@ export default function Profile() {
     await base44.auth.logout("/login");
   }
 
-  if (loading) return <PageLoader />;
+  if (loading) return <PageLoader compact />;
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Profil & Sécurité"
-        subtitle="KYC, 2FA, PIN transactionnel et conformité LCB-FT"
-      />
-
-      {/* User card */}
       <Card>
         <CardContent className="p-4 sm:p-5 flex items-center gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-blue-deep text-lg font-semibold text-white sm:h-16 sm:w-16 sm:text-xl">
@@ -46,7 +40,6 @@ export default function Profile() {
         </CardContent>
       </Card>
 
-      {/* Security status */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <SecurityCard
           icon={FileCheck}
@@ -75,7 +68,6 @@ export default function Profile() {
         />
       </div>
 
-      {/* Compliance info */}
       <Card>
         <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Conformité & Sécurité</CardTitle></CardHeader>
         <CardContent className="space-y-3">
@@ -88,7 +80,6 @@ export default function Profile() {
         </CardContent>
       </Card>
 
-      {/* Session */}
       <Card>
         <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
@@ -101,7 +92,6 @@ export default function Profile() {
         </CardContent>
       </Card>
 
-      {/* Account deletion */}
       <AccountDeletion />
 
       {showKyc && <KycDialog portfolio={portfolio} onClose={() => setShowKyc(false)} onDone={() => { refresh(); setShowKyc(false); }} />}

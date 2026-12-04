@@ -17,12 +17,12 @@ const TABS = [
 ];
 
 const MORE = [
-  { to: "/deposits", label: "Dépôts & retraits", icon: Wallet },
-  { to: "/my-subscriptions", label: "Mes souscriptions", icon: FileClock },
+  { to: "/account?tab=depots", label: "Dépôts & retraits", icon: Wallet },
+  { to: "/account?tab=souscriptions", label: "Mes souscriptions", icon: FileClock },
   { to: "/arbitrage", label: "Arbitrage", icon: ArrowLeftRight },
-  { to: "/transactions", label: "Historique", icon: History },
+  { to: "/account?tab=historique", label: "Historique", icon: History },
   { to: "/history", label: "Piste d'audit", icon: ShieldCheck },
-  { to: "/profile", label: "Profil & KYC", icon: UserCog },
+  { to: "/account?tab=profil", label: "Profil & KYC", icon: UserCog },
 ];
 
 // Dernier écran visité par onglet (conservé pendant la session de la WebView)

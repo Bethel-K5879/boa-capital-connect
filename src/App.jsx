@@ -15,14 +15,10 @@ const Home = lazy(() => import('@/pages/Home'));
 const Markets = lazy(() => import('@/pages/Markets'));
 const SecurityDetail = lazy(() => import('@/pages/SecurityDetail'));
 const Account = lazy(() => import('@/pages/Account'));
-const Deposits = lazy(() => import('@/pages/Deposits'));
 const Funds = lazy(() => import('@/pages/Funds'));
 const FundDetail = lazy(() => import('@/pages/FundDetail'));
-const MySubscriptions = lazy(() => import('@/pages/MySubscriptions'));
 const Arbitrage = lazy(() => import('@/pages/Arbitrage'));
 const History = lazy(() => import('@/pages/History'));
-const Transactions = lazy(() => import('@/pages/Transactions'));
-const Profile = lazy(() => import('@/pages/Profile'));
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
@@ -67,14 +63,14 @@ const AuthenticatedApp = () => {
           <Route path="/markets" element={<Markets />} />
           <Route path="/securities/:symbol" element={<SecurityDetail />} />
           <Route path="/account" element={<Account />} />
-          <Route path="/deposits" element={<Deposits />} />
+          <Route path="/deposits" element={<Navigate to="/account?tab=depots" replace />} />
           <Route path="/funds" element={<Funds />} />
           <Route path="/funds/:id" element={<FundDetail />} />
-          <Route path="/my-subscriptions" element={<MySubscriptions />} />
+          <Route path="/my-subscriptions" element={<Navigate to="/account?tab=souscriptions" replace />} />
           <Route path="/arbitrage" element={<Arbitrage />} />
           <Route path="/history" element={<History />} />
-          <Route path="/transactions" element={<Transactions />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route path="/transactions" element={<Navigate to="/account?tab=historique" replace />} />
+          <Route path="/profile" element={<Navigate to="/account?tab=profil" replace />} />
         </Route>
       </Route>
       <Route path="*" element={<PageNotFound />} />

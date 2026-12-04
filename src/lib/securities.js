@@ -83,7 +83,7 @@ let cachedAt = 0;
 let inflight = null;
 
 async function fetchSecurities() {
-  const { items } = await base44.entities.Security.filter({ is_active: true }, { sort: "symbol", limit: 100 });
+  const { items } = await base44.entities.Security.filter({ is_active: true }, { sort: "symbol", limit: 500 });
   if (items.length > 0) return items;
   const created = await base44.entities.Security.bulkCreate(SEED_SECURITIES);
   return Array.isArray(created) && created.length > 0 ? created : SEED_SECURITIES;

@@ -13,7 +13,7 @@ export default function OrdersCard({ orders }) {
           <h3 className="truncate text-[0.9375rem] font-semibold">Ordres récents</h3>
           <EntityBadge entity="SGI" />
         </div>
-        <Link to="/transactions" className="shrink-0 text-xs font-medium text-brand-blue hover:underline">
+        <Link to="/account?tab=historique" className="shrink-0 text-xs font-medium text-brand-blue hover:underline">
           Historique
         </Link>
       </div>

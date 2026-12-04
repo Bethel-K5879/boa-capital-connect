@@ -21,10 +21,10 @@ export default function CashBalanceCard({ entity, label, balance }) {
       </div>
       <div className="mt-5 flex gap-2">
         <Button asChild variant="outline" size="sm">
-          <Link to="/deposits">Déposer</Link>
+          <Link to="/account?tab=depots">Déposer</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link to="/deposits">Retirer</Link>
+          <Link to="/account?tab=depots">Retirer</Link>
         </Button>
       </div>
     </div>

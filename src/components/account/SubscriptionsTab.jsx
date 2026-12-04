@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { formatXOF, formatDate } from '@/lib/finance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import PageHeader from '@/components/layout/PageHeader';
 import PageLoader from '@/components/layout/PageLoader';
 import EmptyState from '@/components/layout/EmptyState';
 import StatusBadge from '@/components/brand/StatusBadge';
@@ -10,7 +9,8 @@ import { FileClock } from 'lucide-react';
 import SubscriptionMobileList from '@/components/funds/SubscriptionMobileList';
 import { useRefreshKey } from '@/lib/refreshRegistry';
 
-export default function MySubscriptions() {
+/** Onglet « Souscriptions » de l'espace Mon compte : opérations OPCVM (SGO). */
+export default function SubscriptionsTab() {
   const [subs, setSubs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,22 +23,17 @@ export default function MySubscriptions() {
   }, [refreshKey]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Mes souscriptions"
-        subtitle="Historique des opérations OPCVM (souscriptions & rachats)"
-        entity="SGO"
-      />
-
-      <Card>
-        <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">Historique des opérations</CardTitle></CardHeader>
-        <CardContent className="p-0">
-          {loading ? (
-            <PageLoader compact />
-          ) : subs.length === 0 ? (
-            <EmptyState icon={FileClock} title="Aucune opération." hint="Souscrivez depuis le catalogue OPCVM." />
-          ) : (
-            <>
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-[0.9375rem] font-semibold text-foreground">Historique des opérations OPCVM</CardTitle>
+      </CardHeader>
+      <CardContent className="p-0">
+        {loading ? (
+          <PageLoader compact />
+        ) : subs.length === 0 ? (
+          <EmptyState icon={FileClock} title="Aucune opération." hint="Souscrivez depuis le catalogue OPCVM." />
+        ) : (
+          <>
             <SubscriptionMobileList subs={subs} />
             <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-sm">
@@ -76,10 +71,9 @@ export default function MySubscriptions() {
                 </tbody>
               </table>
             </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }

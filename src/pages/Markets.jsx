@@ -10,6 +10,8 @@ import PageLoader from '@/components/layout/PageLoader';
 import Logo from '@/components/brand/Logo';
 import OrderDialog from '@/components/markets/OrderDialog';
 import SecurityMobileList from '@/components/markets/SecurityMobileList';
+import BondsList from '@/components/markets/BondsList';
+import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRefreshKey } from '@/lib/refreshRegistry';
 import { Search, ArrowUpRight, ArrowDownRight, Minus, RefreshCw } from 'lucide-react';
@@ -23,6 +25,7 @@ export default function Markets() {
   const [country, setCountry] = useState("all");
   const [sector, setSector] = useState("all");
   const [selected, setSelected] = useState(null);
+  const [type, setType] = useState("ACTION");
 
   // Cotations partagées avec la fiche titre : cache 60 s, une seule requête réseau
   const refreshKey = useRefreshKey();
@@ -64,24 +67,28 @@ export default function Markets() {
     return () => clearInterval(id);
   }, []);
 
+  const typed = useMemo(
+    () => securities.filter((s) => (s.security_type || "ACTION") === type),
+    [securities, type]
+  );
   const countries = useMemo(
-    () => [...new Set(securities.map((s) => s.country).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")),
-    [securities]
+    () => [...new Set(typed.map((s) => s.country).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")),
+    [typed]
   );
   const sectors = useMemo(
-    () => [...new Set(securities.map((s) => s.sector).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")),
-    [securities]
+    () => [...new Set(typed.map((s) => s.sector).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")),
+    [typed]
   );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return securities.filter((s) => {
+    return typed.filter((s) => {
       const matchSearch = !q || s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q);
       const matchCountry = country === "all" || s.country === country;
       const matchSector = sector === "all" || s.sector === sector;
       return matchSearch && matchCountry && matchSector;
     });
-  }, [securities, search, country, sector]);
+  }, [typed, search, country, sector]);
 
   if (loading) return <PageLoader />;
 
@@ -90,8 +97,29 @@ export default function Markets() {
       <PageHeader
         logo={<Logo variant="securities" size="sm" />}
         title="SGI"
-        subtitle="Cotations · Devise XOF — touchez un titre pour consulter son cours"
+        subtitle={type === "ACTION"
+          ? "Cotations · Devise XOF — touchez un titre pour consulter son cours"
+          : "Marché obligataire · cours du jour en valeur et coupon couru"}
         entity="SGI"
+        actions={
+          <div className="inline-flex rounded-[10px] border border-border bg-card p-1" role="tablist" aria-label="Compartiment de marché">
+            {[{ value: "ACTION", label: "Actions" }, { value: "OBLIGATION", label: "Obligations" }].map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                role="tab"
+                aria-selected={type === t.value}
+                onClick={() => { setType(t.value); setCountry("all"); setSector("all"); }}
+                className={cn(
+                  "rounded-[8px] px-3.5 py-1.5 text-xs font-medium transition-colors",
+                  type === t.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        }
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -104,6 +132,7 @@ export default function Markets() {
             className="pl-10"
           />
         </div>
+        {type === "ACTION" && (
         <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center">
           <Select value={country} onValueChange={setCountry}>
             <SelectTrigger className="sm:w-48" aria-label="Filtrer par pays">
@@ -128,20 +157,33 @@ export default function Markets() {
             </SelectContent>
           </Select>
         </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Table */}
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-[0.9375rem] font-semibold text-foreground">Liste des instruments</CardTitle>
+            <CardTitle className="text-[0.9375rem] font-semibold text-foreground">
+              {type === "ACTION" ? `Liste des instruments (${filtered.length})` : `Obligations cotées (${filtered.length})`}
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
+            {type === "OBLIGATION" && (
+              filtered.length === 0 ? (
+                <p className="px-4 py-10 text-center text-sm text-muted-foreground">Aucune obligation disponible pour le moment.</p>
+              ) : (
+                <BondsList bonds={filtered} />
+              )
+            )}
+            {type === "ACTION" && (
             <SecurityMobileList
               securities={filtered}
               onOpen={(s) => navigate(`/securities/${s.symbol}`)}
               onTrade={setSelected}
             />
+            )}
+            {type === "ACTION" && (
             <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-sm">
                 <thead>
@@ -195,6 +237,7 @@ export default function Markets() {
                 </tbody>
               </table>
             </div>
+            )}
           </CardContent>
         </Card>
 
@@ -208,6 +251,12 @@ export default function Markets() {
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Mode de cotation</p>
               <p className="text-sm">Différé 15 min · source brvm.org</p>
             </div>
+            {type === "OBLIGATION" && (
+              <div className="rounded-xl bg-muted p-3">
+                <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Marché obligataire</p>
+                <p className="text-sm">Cours du jour en valeur et coupon couru — source brvm.org.</p>
+              </div>
+            )}
             <div className="rounded-xl bg-muted p-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Synchronisation</p>
               <p className="text-sm">

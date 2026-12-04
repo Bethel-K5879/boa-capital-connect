@@ -14,7 +14,7 @@ export default function SubscriptionsCard({ subscriptions }) {
           <h3 className="truncate text-[0.9375rem] font-semibold">Souscriptions récentes</h3>
           <EntityBadge entity="SGO" />
         </div>
-        <Link to="/my-subscriptions" className="shrink-0 text-xs font-medium text-brand-blue hover:underline">
+        <Link to="/account?tab=souscriptions" className="shrink-0 text-xs font-medium text-brand-blue hover:underline">
           Tout voir
         </Link>
       </div>

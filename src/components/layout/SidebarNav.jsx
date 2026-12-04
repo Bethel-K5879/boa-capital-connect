@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { useTheme } from 'next-themes';
 import {
   LayoutDashboard, TrendingUp, Landmark, ArrowLeftRight, Wallet,
-  FileClock, History, UserCog, ShieldCheck, Sun, Moon
+  ShieldCheck, Sun, Moon
 } from 'lucide-react';
 
 export const NAV_GROUPS = [
@@ -22,12 +22,8 @@ export const NAV_GROUPS = [
   {
     label: "Mon compte",
     items: [
-      { to: "/account", label: "Compte", icon: Wallet },
-      { to: "/deposits", label: "Dépôts", icon: Wallet },
-      { to: "/my-subscriptions", label: "Mes souscriptions", icon: FileClock },
-      { to: "/transactions", label: "Historique", icon: History },
+      { to: "/account", label: "Mon compte", icon: Wallet },
       { to: "/history", label: "Piste d'audit", icon: ShieldCheck },
-      { to: "/profile", label: "Profil", icon: UserCog },
     ],
   },
 ];

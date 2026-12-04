@@ -3,12 +3,12 @@ import { useRefreshKey } from '@/lib/refreshRegistry';
 import { base44 } from '@/api/base44Client';
 import { loadFunds } from '@/lib/fundCatalog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import PageHeader from '@/components/layout/PageHeader';
 import TransactionList from '@/components/transactions/TransactionList';
 import TransactionFilters from '@/components/transactions/TransactionFilters';
 import { FUND_TYPES, fundTypeLabels, fromOrder, fromSubscription, fromArbitrage, sortByDateDesc } from '@/lib/transactions';
 
-export default function Transactions() {
+/** Onglet « Historique » de l'espace Mon compte : ordres, souscriptions, arbitrages. */
+export default function HistoryTab() {
   const [recent, setRecent] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [fundTypeByIsin, setFundTypeByIsin] = useState({});
@@ -61,13 +61,6 @@ export default function Transactions() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Historique des transactions"
-        subtitle="Ordres BRVM, souscriptions et rachats OPCVM, arbitrages — 10 dernières opérations"
-        entity="TRANSVERSE"
-      />
-
-      {/* 10 dernières transactions, toutes entités confondues */}
       <Card>
         <CardHeader><CardTitle className="text-[0.9375rem] font-semibold text-foreground">10 dernières transactions</CardTitle></CardHeader>
         <CardContent className="p-0">
@@ -75,7 +68,6 @@ export default function Transactions() {
         </CardContent>
       </Card>
 
-      {/* 10 dernières transactions par type de fonds */}
       <Card>
         <CardHeader>
           <CardTitle className="text-[0.9375rem] font-semibold text-foreground">10 dernières transactions par type de fonds</CardTitle>

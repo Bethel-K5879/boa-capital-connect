@@ -3,23 +3,18 @@ import { usePortfolio } from '@/hooks/usePortfolio';
 import { formatXOF } from '@/lib/finance';
 import { Card, CardContent } from '@/components/ui/card';
 import EntityBadge from '@/components/brand/EntityBadge';
-import PageHeader from '@/components/layout/PageHeader';
 import PageLoader from '@/components/layout/PageLoader';
 import MobileMoneySection from '@/components/wallet/MobileMoneySection';
 import { Wallet, Landmark } from 'lucide-react';
 
-export default function Deposits() {
+/** Onglet « Dépôts & retraits » de l'espace Mon compte. */
+export default function DepositsTab() {
   const { portfolio, loading, refresh } = usePortfolio();
 
-  if (loading) return <PageLoader />;
+  if (loading) return <PageLoader compact />;
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Dépôts & Retraits"
-        subtitle="Encaissez vos fonds via Mobile Money et retirez vos espèces disponibles."
-      />
-
       <div className="grid grid-cols-2 gap-3">
         <Card>
           <CardContent className="p-4">

@@ -4,11 +4,24 @@
   "properties": {
     "symbol": {
       "type": "string",
-      "description": "Code mn\u00e9monique BRVM (ex. SNTS)"
+      "description": "Code mn\u00e9monique BRVM (ex. SNTS) ou code obligation (ex. TPBF.O1)"
     },
     "name": {
       "type": "string",
-      "description": "D\u00e9nomination sociale de l'\u00e9metteur"
+      "description": "D\u00e9nomination sociale de l'\u00e9metteur ou libell\u00e9 de l'obligation"
+    },
+    "security_type": {
+      "type": "string",
+      "enum": [
+        "ACTION",
+        "OBLIGATION"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "ACTION",
+      "description": "Compartiment BRVM : march\u00e9 des actions ou march\u00e9 obligataire"
     },
     "country": {
       "type": "string",
@@ -41,6 +54,10 @@
     "volume": {
       "type": "integer",
       "description": "Volume \u00e9chang\u00e9 (nombre de titres)"
+    },
+    "coupon_couru": {
+      "type": "number",
+      "description": "Coupon couru de l'obligation en XOF"
     },
     "is_active": {
       "type": "boolean",
