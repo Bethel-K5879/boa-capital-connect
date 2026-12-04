@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import EntityBadge from '@/components/brand/EntityBadge';
 import OrderDialog from '@/components/markets/OrderDialog';
 import { ArrowLeft, ArrowUpRight, ArrowDownRight, Minus, TrendingUp } from 'lucide-react';
+import { quoteTime } from '@/lib/marketFreshness';
+import QuoteFreshness from '@/components/markets/QuoteFreshness';
 
 /**
  * Fiche produit SGI : consultation directe du cours d'un titre coté (BRVM).
@@ -82,6 +84,7 @@ export default function SecurityDetail() {
           </div>
           <h1 className="text-2xl font-bold text-brand-blue">{security.name}</h1>
           <p className="text-sm text-muted-foreground mt-1">{security.symbol} · BRVM{security.country ? ` · ${security.country}` : ""} · Cotation différée</p>
+          <QuoteFreshness at={quoteTime(security)} className="mt-2" />
         </div>
         <Button onClick={() => setShowOrder(true)} className="bg-brand-blue hover:bg-brand-blue-deep w-full sm:w-auto">
           <TrendingUp className="w-4 h-4 mr-2" /> Passer un ordre
