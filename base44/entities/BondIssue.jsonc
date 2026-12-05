@@ -1,0 +1,87 @@
+{
+  "name": "BondIssue",
+  "type": "object",
+  "properties": {
+    "ut_id": {
+      "type": "string",
+      "description": "Identifiant de l'\u00e9mission sur umoatitres.org"
+    },
+    "country": {
+      "type": "string",
+      "description": "Pays \u00e9metteur (Tr\u00e9sor national)"
+    },
+    "nature": {
+      "type": "string",
+      "description": "Nature publi\u00e9e par UMOA-Titres : Unique ou ES (\u00e9mission simultan\u00e9e)"
+    },
+    "operation_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de l'op\u00e9ration (adjudication) publi\u00e9e par UMOA-Titres"
+    },
+    "value_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de valeur (r\u00e8glement) publi\u00e9e par UMOA-Titres"
+    },
+    "amount_millions": {
+      "type": "integer",
+      "description": "Montant mis en adjudication en millions de FCFA"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PLANIFIEE",
+        "REALISEE",
+        "ANNULEE",
+        "REPORTEE"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "red",
+        "yellow"
+      ],
+      "default": "PLANIFIEE"
+    },
+    "instruments_summary": {
+      "type": "string",
+      "description": "Lignes obligataires de l'\u00e9mission (maturit\u00e9 et taux) telles que publi\u00e9es"
+    },
+    "isin": {
+      "type": "string",
+      "description": "Code ISIN de la premi\u00e8re ligne obligataire"
+    },
+    "source_url": {
+      "type": "string",
+      "description": "Fiche de l'\u00e9mission sur umoatitres.org"
+    },
+    "synced_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "ut_id",
+    "country",
+    "operation_date"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": null,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

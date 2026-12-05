@@ -1,0 +1,265 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.56';
+import { Stagehand } from 'npm:@browserbasehq/stagehand@3.7.3';
+
+/**
+ * Calendrier des émissions d'obligations (marché primaire UMOA).
+ * Source unique : l'API publique d'umoatitres.org (WordPress REST).
+ * Le site est protégé par Cloudflare : la lecture passe par un navigateur réel,
+ * sans aucune extraction IA — le JSON est lu tel quel dans la page.
+ * Seules les émissions publiées comportant une ligne OAT sont conservées.
+ */
+const API = 'https://umoatitres.org/wp-json/wp/v2';
+const FIELDS = 'id,slug,link,title,acf';
+const PER_PAGE = 100;
+const MAX_PAGES = 8;
+const MIN_INTERVAL_MS = 10 * 60 * 1000;
+const BACK_MONTHS = 12;
+const AHEAD_MONTHS = 18;
+const CHUNK = 500;
+
+const pct = (n: number) => `${n.toFixed(2).replace('.', ',')} %`;
+
+function oatSummary(acf: any): { summary: string; isin: string } {
+  const lines = Array.isArray(acf.instruments_es) ? acf.instruments_es : [];
+  const oatLines = lines.filter((l: any) => String(l.instrument || '').toUpperCase() === 'OAT');
+
+  if (oatLines.length) {
+    const parts = oatLines.map((l: any) => {
+      const bits: string[] = [];
+      const months = Number(l.duree);
+      if (Number.isFinite(months) && months > 0) bits.push(`${months} mois`);
+      const rate = Number(l.valeur_du_taux_dinteret);
+      if (Number.isFinite(rate) && rate > 0) bits.push(pct(rate));
+      return bits.length ? `OAT ${bits.join(' · ')}` : 'OAT';
+    });
+    return { summary: parts.join(' — '), isin: String(oatLines[0]?.code_isin || '') };
+  }
+
+  // Émission unique : caractéristiques portées à plat par UMOA-Titres
+  const bits: string[] = [];
+  const months = Number(acf.duree);
+  if (Number.isFinite(months) && months > 0) bits.push(`${months} mois`);
+  const rate = Number(acf.taux_dinteret_valeur);
+  if (Number.isFinite(rate) && rate > 0) bits.push(pct(rate));
+  return {
+    summary: bits.length ? `OAT ${bits.join(' · ')}` : '',
+    isin: String(acf.code_isin || ''),
+  };
+}
+
+function normalize(raw: any, terms: any): Record<string, any> | null {
+  const acf = raw?.acf || {};
+  const title = raw?.title?.rendered || '';
+
+  // Calendrier des émissions : les opérations de rachat n'y ont pas leur place
+  if (/rachat/i.test(title)) return null;
+
+  // « Date de l'opération » = référence ; « Date de valeur » = date de règlement
+  const toIso = (v: any) => {
+    const s = String(v || '');
+    return /^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : '';
+  };
+  const operation_date = toIso(acf.reference) || toIso(acf.date);
+  if (!operation_date) return null;
+  const value_date = toIso(acf.date);
+
+  const lines = Array.isArray(acf.instruments_es) ? acf.instruments_es : [];
+  const hasOat =
+    lines.some((l: any) => String(l.instrument || '').toUpperCase() === 'OAT') ||
+    String(acf.caracteristiques || '').toUpperCase().includes('OAT') ||
+    /obligation/i.test(title);
+  if (!hasOat) return null;
+
+  const country = terms.pays[acf.pays] || '';
+  if (!country) return null;
+
+  const statut = terms.statut[acf.statut] || '';
+  const hasResults = Array.isArray(acf.resultats) && acf.resultats.length > 0;
+  let status = 'PLANIFIEE';
+  if (/annul/i.test(statut)) status = 'ANNULEE';
+  else if (/report/i.test(statut)) status = 'REPORTEE';
+  else if (hasResults) status = 'REALISEE';
+
+  const amount = Number(acf.montant);
+  const { summary, isin } = oatSummary(acf);
+
+  return {
+    ut_id: String(raw.id),
+    country,
+    nature: terms.nature[acf.nature_de_lemission] || '',
+    operation_date,
+    value_date,
+    amount_millions: Number.isFinite(amount) ? Math.round(amount) : 0,
+    status,
+    instruments_summary: summary,
+    isin,
+    source_url: raw.link || '',
+    synced_at: new Date().toISOString(),
+  };
+}
+
+async function listAllIssues(base44: any) {
+  const all: any[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < 10; i += 1) {
+    const page = await base44.asServiceRole.entities.BondIssue.list({
+      sort: 'operation_date',
+      limit: 500,
+      ...(cursor ? { cursor } : {}),
+    });
+    all.push(...(page?.items || []));
+    if (!page?.has_more || !page?.next_cursor) break;
+    cursor = page.next_cursor;
+  }
+  return all;
+}
+
+export default async function (req: Request): Promise<Response> {
+  const base44 = createClientFromRequest(req);
+  const user = await base44.auth.me().catch((e: any) => (e.status === 401 ? null : Promise.reject(e)));
+  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const body = await req.json().catch(() => ({}));
+  const force = body?.force === true;
+
+  const existing = await listAllIssues(base44);
+  const latest = existing.reduce(
+    (acc, r) => Math.max(acc, r.synced_at ? Date.parse(r.synced_at) : 0),
+    0
+  );
+  if (!force && latest && Date.now() - latest < MIN_INTERVAL_MS) {
+    return Response.json({ skipped: true, total: existing.length, updatedAt: new Date(latest).toISOString() });
+  }
+
+  const session = await base44.asServiceRole.browser.getSession();
+  let stagehand: any;
+  try {
+    const { baseURL, token, headers } = base44.asServiceRole.aiGateway.connection();
+    stagehand = new Stagehand({
+      env: 'LOCAL',
+      localBrowserLaunchOptions: { cdpUrl: session.connectionUrl },
+      model: {
+        modelName: 'openai/gpt_6_luna',
+        apiKey: token,
+        baseURL,
+        headers,
+        openaiEndpointFormat: 'chat',
+      },
+      disablePino: true,
+    });
+    await stagehand.init();
+    const page = stagehand.context.pages()[0];
+
+    const readJson = async (url: string) => {
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      for (let i = 0; i < 12; i += 1) {
+        const text = await page.evaluate(() => document.body?.innerText || '');
+        const trimmed = String(text || '').trim();
+        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+          try {
+            return JSON.parse(trimmed);
+          } catch {
+            /* page pas encore stabilisée */
+          }
+        }
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+      throw new Error('UMOA-Titres inaccessible (protection Cloudflare)');
+    };
+
+    const paysList = await readJson(`${API}/pays?per_page=100&_fields=id,name`);
+    const natureList = await readJson(`${API}/nature?per_page=100&_fields=id,name`);
+    const statutList = await readJson(`${API}/statut?per_page=100&_fields=id,name`);
+
+    const toMap = (list: any[]) => {
+      const map: Record<string, string> = {};
+      for (const t of Array.isArray(list) ? list : []) map[String(t.id)] = String(t.name || '');
+      return map;
+    };
+    const terms = { pays: toMap(paysList), nature: toMap(natureList), statut: toMap(statutList) };
+
+    const now = new Date();
+    const cutoff = new Date(now.getFullYear(), now.getMonth() - BACK_MONTHS, 1);
+    const horizon = new Date(now.getFullYear(), now.getMonth() + AHEAD_MONTHS, 1);
+
+    const records: Record<string, any>[] = [];
+    let skipped = 0;
+    let reachedOld = false;
+
+    for (let p = 1; p <= MAX_PAGES && !reachedOld; p += 1) {
+      const batch = await readJson(`${API}/emission?per_page=${PER_PAGE}&page=${p}&_fields=${FIELDS}`);
+      if (!Array.isArray(batch) || batch.length === 0) break;
+
+      for (const raw of batch) {
+        const postDate = raw?.date ? new Date(raw.date) : null;
+        if (postDate && postDate < cutoff) reachedOld = true;
+
+        const record = normalize(raw, terms);
+        if (!record) {
+          skipped += 1;
+          continue;
+        }
+        const d = new Date(`${record.operation_date}T00:00:00`);
+        if (d < cutoff || d > horizon) {
+          skipped += 1;
+          continue;
+        }
+        records.push(record);
+      }
+
+      if (batch.length < PER_PAGE) break;
+    }
+
+    if (!records.length) {
+      return Response.json(
+        { error: 'Aucune émission reçue d’UMOA-Titres', created: 0, updated: 0 },
+        { status: 502 }
+      );
+    }
+
+    const byUt = new Map(existing.map((r) => [String(r.ut_id), r]));
+    const toCreate: Record<string, any>[] = [];
+    const toUpdate: Record<string, any>[] = [];
+    const fields = [
+      'country',
+      'nature',
+      'operation_date',
+      'value_date',
+      'amount_millions',
+      'status',
+      'instruments_summary',
+      'isin',
+      'source_url',
+    ];
+
+    for (const rec of records) {
+      const found = byUt.get(rec.ut_id);
+      if (!found) {
+        toCreate.push(rec);
+        continue;
+      }
+      if (fields.some((k) => found[k] !== rec[k])) toUpdate.push({ id: found.id, ...rec });
+    }
+
+    for (let i = 0; i < toCreate.length; i += CHUNK) {
+      await base44.asServiceRole.entities.BondIssue.bulkCreate(toCreate.slice(i, i + CHUNK));
+    }
+    for (let i = 0; i < toUpdate.length; i += CHUNK) {
+      await base44.asServiceRole.entities.BondIssue.bulkUpdate(toUpdate.slice(i, i + CHUNK));
+    }
+
+    return Response.json({
+      source: 'umoatitres.org',
+      received: records.length,
+      created: toCreate.length,
+      updated: toUpdate.length,
+      skipped,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch (error: any) {
+    return Response.json({ error: error?.message || 'Synchronisation impossible' }, { status: 500 });
+  } finally {
+    await stagehand?.close().catch(() => {});
+    await session.end().catch(() => {});
+  }
+}
