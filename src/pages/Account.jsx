@@ -7,20 +7,13 @@ import DepositsTab from '@/components/account/DepositsTab';
 import SubscriptionsTab from '@/components/account/SubscriptionsTab';
 import HistoryTab from '@/components/account/HistoryTab';
 import ProfileTab from '@/components/account/ProfileTab';
-
-const TABS = [
-  { value: "comptes", label: "Comptes & espèces" },
-  { value: "depots", label: "Dépôts & retraits" },
-  { value: "souscriptions", label: "Souscriptions" },
-  { value: "historique", label: "Historique" },
-  { value: "profil", label: "Profil & sécurité" },
-];
+import AccountSectionNav, { ACCOUNT_TABS } from '@/components/account/AccountSectionNav';
 
 /** Espace unique « Mon compte » : comptes, dépôts, souscriptions, historique et profil. */
 export default function Account() {
   const [params, setParams] = useSearchParams();
   const requested = params.get("tab");
-  const tab = TABS.some((t) => t.value === requested) ? requested : "comptes";
+  const tab = ACCOUNT_TABS.some((t) => t.value === requested) ? requested : "comptes";
 
   function changeTab(value) {
     setParams(value === "comptes" ? {} : { tab: value }, { replace: true });
@@ -34,12 +27,16 @@ export default function Account() {
       />
 
       <Tabs value={tab} onValueChange={changeTab}>
-        <div className="overflow-x-auto pb-1">
+        <div className="hidden overflow-x-auto pb-1 lg:block">
           <TabsList>
-            {TABS.map((t) => (
+            {ACCOUNT_TABS.map((t) => (
               <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>
             ))}
           </TabsList>
+        </div>
+
+        <div className="lg:hidden">
+          <AccountSectionNav value={tab} onChange={changeTab} />
         </div>
 
         <TabsContent value="comptes"><AccountsTab /></TabsContent>
