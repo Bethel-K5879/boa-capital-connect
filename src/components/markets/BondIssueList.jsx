@@ -23,7 +23,7 @@ export default function BondIssueList({ date, issues }) {
 
       {issues.length === 0 && (
         <p className="rounded-xl bg-muted px-3 py-6 text-center text-sm text-muted-foreground">
-          Aucune émission d’obligations publiée à cette date.
+          Aucune émission publiée à cette date.
         </p>
       )}
 
@@ -44,8 +44,11 @@ export default function BondIssueList({ date, issues }) {
             </div>
 
             <div className="space-y-1">
-              <Row label="Montant mis en adjudication" value={formatMillions(issue.amount_millions)} />
-              <Row label="Lignes obligataires" value={issue.instruments_summary || 'Détails non publiés'} />
+              <Row
+                label={issue.nature === 'ES' ? 'Montant de l’opération (BAT + OAT)' : 'Montant mis en adjudication'}
+                value={formatMillions(issue.amount_millions)}
+              />
+              <Row label="Lignes publiées" value={issue.instruments_summary || 'Détails non publiés'} />
               <Row label="ISIN" value={issue.isin} />
               <Row label="Date de valeur" value={formatShortDate(issue.value_date)} />
             </div>

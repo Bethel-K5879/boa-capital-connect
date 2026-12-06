@@ -167,7 +167,7 @@ export default function Markets() {
         subtitle={type === "ACTION"
           ? "Cotations · Devise XOF — touchez un titre pour consulter son cours"
           : bondView === "calendrier"
-            ? "Calendrier des émissions d’obligations · marché primaire UMOA-Titres"
+            ? "Calendrier des émissions · marché primaire UMOA-Titres (obligations et bons)"
             : "Marché obligataire · cours du jour en valeur et coupon couru"}
         entity="SGI"
         actions={

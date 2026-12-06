@@ -4,7 +4,20 @@
   "properties": {
     "ut_id": {
       "type": "string",
-      "description": "Identifiant de l'\u00e9mission sur umoatitres.org"
+      "description": "Identifiant de l'\u00e9mission sur umoatitres.org (suffixe -BAT pour la partie bons d'une \u00e9mission simultan\u00e9e)"
+    },
+    "instrument_type": {
+      "type": "string",
+      "enum": [
+        "OBLIGATION",
+        "BON"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "OBLIGATION",
+      "description": "Compartiment du march\u00e9 primaire : OAT (obligation) ou BAT (bon du Tr\u00e9sor)"
     },
     "country": {
       "type": "string",
@@ -26,7 +39,7 @@
     },
     "amount_millions": {
       "type": "integer",
-      "description": "Montant mis en adjudication en millions de FCFA"
+      "description": "Montant mis en adjudication en millions de FCFA (montant global de l'op\u00e9ration pour une \u00e9mission simultan\u00e9e)"
     },
     "status": {
       "type": "string",
@@ -46,11 +59,11 @@
     },
     "instruments_summary": {
       "type": "string",
-      "description": "Lignes obligataires de l'\u00e9mission (maturit\u00e9 et taux) telles que publi\u00e9es"
+      "description": "Lignes de l'\u00e9mission (maturit\u00e9 et taux) telles que publi\u00e9es : OAT ou BAT"
     },
     "isin": {
       "type": "string",
-      "description": "Code ISIN de la premi\u00e8re ligne obligataire"
+      "description": "Code ISIN de la premi\u00e8re ligne du type d'instrument concern\u00e9"
     },
     "source_url": {
       "type": "string",

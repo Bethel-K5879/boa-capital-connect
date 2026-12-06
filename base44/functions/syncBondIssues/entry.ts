@@ -2,11 +2,11 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.56';
 import { Stagehand } from 'npm:@browserbasehq/stagehand@3.7.3';
 
 /**
- * Calendrier des émissions d'obligations (marché primaire UMOA).
+ * Calendrier des émissions du marché primaire UMOA (obligations OAT et bons du Trésor BAT).
  * Source unique : l'API publique d'umoatitres.org (WordPress REST).
  * Le site est protégé par Cloudflare : la lecture passe par un navigateur réel,
  * sans aucune extraction IA — le JSON est lu tel quel dans la page.
- * Seules les émissions publiées comportant une ligne OAT sont conservées.
+ * Une émission simultanée (BAT + OAT) donne deux enregistrements distincts.
  */
 const API = 'https://umoatitres.org/wp-json/wp/v2';
 const FIELDS = 'id,slug,link,title,acf';
@@ -19,40 +19,30 @@ const CHUNK = 500;
 
 const pct = (n: number) => `${n.toFixed(2).replace('.', ',')} %`;
 
-function oatSummary(acf: any): { summary: string; isin: string } {
-  const lines = Array.isArray(acf.instruments_es) ? acf.instruments_es : [];
-  const oatLines = lines.filter((l: any) => String(l.instrument || '').toUpperCase() === 'OAT');
-
-  if (oatLines.length) {
-    const parts = oatLines.map((l: any) => {
-      const bits: string[] = [];
-      const months = Number(l.duree);
-      if (Number.isFinite(months) && months > 0) bits.push(`${months} mois`);
-      const rate = Number(l.valeur_du_taux_dinteret);
-      if (Number.isFinite(rate) && rate > 0) bits.push(pct(rate));
-      return bits.length ? `OAT ${bits.join(' · ')}` : 'OAT';
-    });
-    return { summary: parts.join(' — '), isin: String(oatLines[0]?.code_isin || '') };
+/** Lignes publiées pour un type d'instrument (OAT ou BAT). */
+function summarize(lines: any[], instrument: 'OAT' | 'BAT'): { summary: string; isin: string } {
+  const parts: string[] = [];
+  let isin = '';
+  for (const l of lines) {
+    if (String(l?.instrument || '').toUpperCase() !== instrument) continue;
+    const bits: string[] = [];
+    const months = Number(l?.duree);
+    if (Number.isFinite(months) && months > 0) bits.push(`${months} mois`);
+    const rate = Number(l?.valeur_du_taux_dinteret);
+    if (Number.isFinite(rate) && rate > 0) bits.push(pct(rate));
+    parts.push(bits.length ? `${instrument} ${bits.join(' · ')}` : instrument);
+    if (!isin) isin = String(l?.code_isin || '');
   }
-
-  // Émission unique : caractéristiques portées à plat par UMOA-Titres
-  const bits: string[] = [];
-  const months = Number(acf.duree);
-  if (Number.isFinite(months) && months > 0) bits.push(`${months} mois`);
-  const rate = Number(acf.taux_dinteret_valeur);
-  if (Number.isFinite(rate) && rate > 0) bits.push(pct(rate));
-  return {
-    summary: bits.length ? `OAT ${bits.join(' · ')}` : '',
-    isin: String(acf.code_isin || ''),
-  };
+  return { summary: parts.join(' — '), isin };
 }
 
-function normalize(raw: any, terms: any): Record<string, any> | null {
+/** Une émission UMOA-Titres → un enregistrement par type d'instrument publié. */
+function normalize(raw: any, terms: any): Record<string, any>[] {
   const acf = raw?.acf || {};
   const title = raw?.title?.rendered || '';
 
   // Calendrier des émissions : les opérations de rachat n'y ont pas leur place
-  if (/rachat/i.test(title)) return null;
+  if (/rachat/i.test(title)) return [];
 
   // « Date de l'opération » = référence ; « Date de valeur » = date de règlement
   const toIso = (v: any) => {
@@ -60,18 +50,10 @@ function normalize(raw: any, terms: any): Record<string, any> | null {
     return /^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : '';
   };
   const operation_date = toIso(acf.reference) || toIso(acf.date);
-  if (!operation_date) return null;
-  const value_date = toIso(acf.date);
-
-  const lines = Array.isArray(acf.instruments_es) ? acf.instruments_es : [];
-  const hasOat =
-    lines.some((l: any) => String(l.instrument || '').toUpperCase() === 'OAT') ||
-    String(acf.caracteristiques || '').toUpperCase().includes('OAT') ||
-    /obligation/i.test(title);
-  if (!hasOat) return null;
+  if (!operation_date) return [];
 
   const country = terms.pays[acf.pays] || '';
-  if (!country) return null;
+  if (!country) return [];
 
   const statut = terms.statut[acf.statut] || '';
   const hasResults = Array.isArray(acf.resultats) && acf.resultats.length > 0;
@@ -81,21 +63,61 @@ function normalize(raw: any, terms: any): Record<string, any> | null {
   else if (hasResults) status = 'REALISEE';
 
   const amount = Number(acf.montant);
-  const { summary, isin } = oatSummary(acf);
-
-  return {
+  const base = {
     ut_id: String(raw.id),
     country,
     nature: terms.nature[acf.nature_de_lemission] || '',
     operation_date,
-    value_date,
+    value_date: toIso(acf.date),
     amount_millions: Number.isFinite(amount) ? Math.round(amount) : 0,
     status,
-    instruments_summary: summary,
-    isin,
     source_url: raw.link || '',
     synced_at: new Date().toISOString(),
   };
+  const bon = { ...base, ut_id: `${raw.id}-BAT` };
+
+  const lines = Array.isArray(acf.instruments_es) ? acf.instruments_es : [];
+  const records: Record<string, any>[] = [];
+
+  if (lines.length) {
+    const oat = summarize(lines, 'OAT');
+    const bat = summarize(lines, 'BAT');
+    if (oat.summary) {
+      records.push({ ...base, instrument_type: 'OBLIGATION', instruments_summary: oat.summary, isin: oat.isin });
+    }
+    if (bat.summary) {
+      records.push({ ...bon, instrument_type: 'BON', instruments_summary: bat.summary, isin: bat.isin });
+    }
+    return records;
+  }
+
+  // Émission unique : caractéristiques portées à plat par UMOA-Titres
+  const flat = String(acf.caracteristiques || '').toUpperCase();
+  const bits: string[] = [];
+  const months = Number(acf.duree);
+  if (Number.isFinite(months) && months > 0) bits.push(`${months} mois`);
+  const rate = Number(acf.taux_dinteret_valeur);
+  if (Number.isFinite(rate) && rate > 0) bits.push(pct(rate));
+  const isin = String(acf.code_isin || '');
+  const detail = (kind: string) => (bits.length ? `${kind} ${bits.join(' · ')}` : kind);
+
+  if (flat === 'BAT') {
+    return [{ ...bon, instrument_type: 'BON', instruments_summary: detail('BAT'), isin }];
+  }
+  if (flat === 'OAT') {
+    return [{ ...base, instrument_type: 'OBLIGATION', instruments_summary: detail('OAT'), isin }];
+  }
+
+  // Aucun détail encore publié : classement d'après l'intitulé de l'opération
+  const mentionsBons = /bons?\s+du\s+tr[ée]sor/i.test(title);
+  const mentionsOat = /obligations?/i.test(title);
+  if (mentionsBons) {
+    records.push({ ...bon, instrument_type: 'BON', instruments_summary: '', isin: '' });
+  }
+  if (mentionsOat || !mentionsBons) {
+    records.push({ ...base, instrument_type: 'OBLIGATION', instruments_summary: '', isin: '' });
+  }
+  return records;
 }
 
 async function listAllIssues(base44: any) {
@@ -194,17 +216,17 @@ export default async function (req: Request): Promise<Response> {
         const postDate = raw?.date ? new Date(raw.date) : null;
         if (postDate && postDate < cutoff) reachedOld = true;
 
-        const record = normalize(raw, terms);
-        if (!record) {
+        const normalized = normalize(raw, terms);
+        if (!normalized.length) {
           skipped += 1;
           continue;
         }
-        const d = new Date(`${record.operation_date}T00:00:00`);
+        const d = new Date(`${normalized[0].operation_date}T00:00:00`);
         if (d < cutoff || d > horizon) {
           skipped += 1;
           continue;
         }
-        records.push(record);
+        records.push(...normalized);
       }
 
       if (batch.length < PER_PAGE) break;
@@ -221,6 +243,7 @@ export default async function (req: Request): Promise<Response> {
     const toCreate: Record<string, any>[] = [];
     const toUpdate: Record<string, any>[] = [];
     const fields = [
+      'instrument_type',
       'country',
       'nature',
       'operation_date',
@@ -251,6 +274,7 @@ export default async function (req: Request): Promise<Response> {
     return Response.json({
       source: 'umoatitres.org',
       received: records.length,
+      bonds: records.filter((r) => r.instrument_type === 'BON').length,
       created: toCreate.length,
       updated: toUpdate.length,
       skipped,

@@ -23,6 +23,7 @@ export default function BondCalendar() {
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(todayIso);
   const [country, setCountry] = useState('all');
+  const [instrument, setInstrument] = useState('OBLIGATION');
 
   const load = useCallback(async (monthDate) => {
     const from = isoDate(new Date(monthDate.getFullYear(), monthDate.getMonth(), 1));
@@ -76,14 +77,19 @@ export default function BondCalendar() {
 
   const cells = useMemo(() => monthMatrix(cursor.getFullYear(), cursor.getMonth()), [cursor]);
 
+  const typed = useMemo(
+    () => issues.filter((i) => (i.instrument_type || 'OBLIGATION') === instrument),
+    [issues, instrument]
+  );
+
   const countries = useMemo(
-    () => [...new Set(issues.map((i) => i.country).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')),
-    [issues]
+    () => [...new Set(typed.map((i) => i.country).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')),
+    [typed]
   );
 
   const visible = useMemo(
-    () => (country === 'all' ? issues : issues.filter((i) => i.country === country)),
-    [issues, country]
+    () => (country === 'all' ? typed : typed.filter((i) => i.country === country)),
+    [typed, country]
   );
 
   const issuesByDate = useMemo(() => {
@@ -98,9 +104,9 @@ export default function BondCalendar() {
   const monthPrefix = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
 
   useEffect(() => {
-    if (selected && selected.startsWith(monthPrefix)) return;
-    setSelected(issues.length ? issues[0].operation_date : `${monthPrefix}-01`);
-  }, [issues, monthPrefix, selected]);
+    if (typed.some((i) => i.operation_date === selected)) return;
+    setSelected(typed.length ? typed[0].operation_date : `${monthPrefix}-01`);
+  }, [typed, monthPrefix, selected]);
 
   const dayIssues = issuesByDate[selected] || [];
   const monthLabel = cursor.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
@@ -128,9 +134,30 @@ export default function BondCalendar() {
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <div>
             <CardTitle className="text-[0.9375rem] font-semibold text-foreground">
-              Calendrier des émissions d’obligations
+              Calendrier des émissions {instrument === 'BON' ? 'de bons du Trésor' : 'd’obligations'}
             </CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">Marché primaire · source umoatitres.org</p>
+            <div
+              className="mt-2 inline-flex rounded-[10px] border border-border bg-background p-1"
+              role="tablist"
+              aria-label="Type d’émission"
+            >
+              {[{ value: 'OBLIGATION', label: 'Obligations' }, { value: 'BON', label: 'Bons du Trésor' }].map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={instrument === t.value}
+                  onClick={() => { setInstrument(t.value); setCountry('all'); }}
+                  className={cn(
+                    'rounded-[8px] px-3 py-1 text-[11px] font-medium transition-colors',
+                    instrument === t.value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="flex items-center gap-1">
             <Button
