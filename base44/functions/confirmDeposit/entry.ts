@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { BALANCE_FIELDS, getOrCreatePortfolio, audit, creditBalance } from '../../shared/ledger.ts';
+import { currentUser, unauthenticated, isAdmin, forbidden } from '../../shared/guard.ts';
 
 /**
  * Réservé aux administrateurs (en attendant le webhook de l'agrégateur Mobile Money) :
@@ -8,9 +9,10 @@ import { BALANCE_FIELDS, getOrCreatePortfolio, audit, creditBalance } from '../.
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Non authentifié' }, { status: 401 });
-    if (user.role !== 'admin') return Response.json({ error: 'Accès refusé' }, { status: 403 });
+    const user = await currentUser(base44);
+    if (!user) return unauthenticated();
+    // Crédit d'argent réel : réservé aux administrateurs
+    if (!isAdmin(user)) return forbidden('Réservé aux administrateurs');
 
     const { movement_id, decision } = await req.json().catch(() => ({}));
     if (!movement_id || !['CONFIRME', 'REJETE'].includes(decision)) {

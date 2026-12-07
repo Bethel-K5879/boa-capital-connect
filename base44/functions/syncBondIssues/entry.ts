@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.56';
 import { Stagehand } from 'npm:@browserbasehq/stagehand@3.7.3';
+import { currentUser, unauthenticated, isAdmin } from '../../shared/guard.ts';
 
 /**
  * Calendrier des émissions du marché primaire UMOA (obligations OAT et bons du Trésor BAT).
@@ -138,11 +139,13 @@ async function listAllIssues(base44: any) {
 
 export default async function (req: Request): Promise<Response> {
   const base44 = createClientFromRequest(req);
-  const user = await base44.auth.me().catch((e: any) => (e.status === 401 ? null : Promise.reject(e)));
-  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  const user = await currentUser(base44);
+  if (!user) return unauthenticated();
 
   const body = await req.json().catch(() => ({}));
-  const force = body?.force === true;
+  // Actualisation immédiate réservée aux administrateurs : les autres utilisateurs
+  // restent soumis à la limite de 10 minutes (navigateur automatisé + crédits IA).
+  const force = body?.force === true && isAdmin(user);
 
   const existing = await listAllIssues(base44);
   const latest = existing.reduce(

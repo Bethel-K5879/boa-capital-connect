@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { currentUser, unauthenticated } from '../../shared/guard.ts';
 
 /**
  * Synchronise les cotations BRVM depuis les pages publiques (différé 15 minutes) :
@@ -46,8 +47,8 @@ async function fetchPage(url: string): Promise<string | null> {
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await currentUser(base44);
+    if (!user) return unauthenticated();
 
     const { items: securities } = await base44.asServiceRole.entities.Security.filter(
       { is_active: true },

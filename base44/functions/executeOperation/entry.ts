@@ -4,6 +4,7 @@ import { placeOrder } from './order.ts';
 import { fundOperation } from './subscription.ts';
 import { arbitrage } from './arbitrage.ts';
 import { checkPin } from '../../shared/pin.ts';
+import { currentUser, unauthenticated } from '../../shared/guard.ts';
 
 const HANDLERS = {
   CASH: cashMovement,
@@ -16,8 +17,9 @@ const HANDLERS = {
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Non authentifié' }, { status: 401 });
+    // Toute opération est rattachée au titulaire de la session (user.id), jamais à un identifiant envoyé par l'appelant
+    const user = await currentUser(base44);
+    if (!user) return unauthenticated();
 
     const body = await req.json().catch(() => ({}));
     const handler = HANDLERS[body.type];

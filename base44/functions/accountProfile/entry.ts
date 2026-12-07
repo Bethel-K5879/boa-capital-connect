@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getOrCreatePortfolio, audit } from '../../shared/ledger.ts';
 import { isValidPin, hasPin, savePin, checkPin } from '../../shared/pin.ts';
+import { currentUser, unauthenticated } from '../../shared/guard.ts';
 
 const UMOA_COUNTRIES = ["Côte d'Ivoire", "Sénégal", "Mali", "Burkina Faso", "Niger", "Togo", "Bénin", "Guinée-Bissau"];
 
@@ -15,8 +16,8 @@ function clean(value, max) {
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Non authentifié' }, { status: 401 });
+    const user = await currentUser(base44);
+    if (!user) return unauthenticated();
 
     const body = await req.json().catch(() => ({}));
     const { action } = body;

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { currentUser, unauthenticated } from '../../shared/guard.ts';
 
 const ENTITIES = ["Order", "Subscription", "Arbitrage", "Position", "CashMovement", "Portfolio", "AuditLog", "PinCredential"];
 
@@ -17,8 +18,9 @@ async function purge(sr, entity, query) {
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Non authentifié' }, { status: 401 });
+    // Seul le titulaire de la session peut supprimer son propre compte
+    const user = await currentUser(base44);
+    if (!user) return unauthenticated();
 
     const { confirm } = await req.json().catch(() => ({}));
     if (confirm !== 'SUPPRIMER') return Response.json({ error: 'Confirmation requise.' }, { status: 400 });
