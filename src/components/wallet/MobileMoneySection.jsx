@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { formatXOF } from '@/lib/finance';
 import { mobileMoneyProviders } from '@/lib/mobileMoney';
 import MobileMoneyDialog from './MobileMoneyDialog';
-import { ArrowDownToLine, ArrowUpFromLine, Smartphone } from 'lucide-react';
+import VisaCardDialog from './VisaCardDialog';
+import { ArrowDownToLine, ArrowUpFromLine, CreditCard, Smartphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -21,13 +22,13 @@ export default function MobileMoneySection({ portfolio, onDone }) {
         <div className="max-w-md">
           <div className="flex items-center gap-2">
             <Smartphone className="h-4 w-4 text-brand-green-text" />
-            <p className="label-xs">Mobile Money</p>
+            <p className="label-xs">Mobile Money & carte Visa</p>
           </div>
           <h2 className="mt-2 font-display text-[clamp(1.25rem,2vw,1.75rem)] font-medium leading-tight">
             Dépôts & retraits
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Alimentez vos comptes espèces SGI et SGO via votre opérateur, ou retirez vos fonds disponibles.
+            Alimentez vos comptes espèces SGI et SGO via votre opérateur ou votre carte Visa, ou retirez vos fonds disponibles.
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-xs">
@@ -62,7 +63,7 @@ export default function MobileMoneySection({ portfolio, onDone }) {
 
         <div className="flex-1">
           <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-            {isDeposit ? "Choisir un opérateur pour déposer" : "Choisir un opérateur pour retirer"}
+            {isDeposit ? "Choisir un moyen de paiement pour déposer" : "Choisir un moyen de paiement pour retirer"}
           </p>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {mobileMoneyProviders.map((p) => (
@@ -88,6 +89,22 @@ export default function MobileMoneySection({ portfolio, onDone }) {
             ))}
           </div>
 
+          <div className="mt-2.5">
+            <button
+              type="button"
+              onClick={() => setSelected({ value: "VISA", label: "Carte Visa", card: true })}
+              className="group flex min-h-[64px] w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-all hover:border-brand-blue/40 hover:shadow-soft active:scale-[0.99]"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg text-white" style={{ backgroundColor: "#1A1F71" }}>
+                <CreditCard className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-medium leading-tight">Carte Visa</span>
+                <span className="block text-xs md:text-[10px] text-muted-foreground">{isDeposit ? "Dépôt" : "Retrait"}</span>
+              </span>
+            </button>
+          </div>
+
           <div className="mt-3 flex flex-col gap-1 rounded-xl bg-card/60 px-3 py-2.5 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <span>
               Solde disponible — SGI :{" "}
@@ -101,7 +118,15 @@ export default function MobileMoneySection({ portfolio, onDone }) {
         </div>
       </div>
 
-      {selected && (
+      {selected?.card && (
+        <VisaCardDialog
+          direction={direction}
+          portfolio={portfolio}
+          onClose={() => setSelected(null)}
+          onDone={onDone}
+        />
+      )}
+      {selected && !selected.card && (
         <MobileMoneyDialog
           direction={direction}
           provider={selected}

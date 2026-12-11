@@ -1,6 +1,6 @@
 import { BALANCE_FIELDS, fail, positiveInt, getOrCreatePortfolio, audit, debitBalance } from "../../shared/ledger.ts";
 
-const CHANNELS = ["MOBILE_MONEY", "VIREMENT", "MYBOA"];
+const CHANNELS = ["MOBILE_MONEY", "VIREMENT", "MYBOA", "CARTE_VISA"];
 
 /**
  * Mouvement espèces. Retrait : provision vérifiée et débit immédiat.
@@ -15,6 +15,10 @@ export async function cashMovement(sr, uid, b) {
   if (!amount) return fail("Montant invalide.");
 
   const isDebit = b.direction === "DEBIT";
+  // Carte Visa : seuls les 4 derniers chiffres sont acceptés (référence). Le numéro complet et le CVV ne transitent jamais ici.
+  const isCard = b.channel === "CARTE_VISA";
+  const last4 = String(b.card_last4 || "");
+  if (isCard && isDebit && !/^\d{4}$/.test(last4)) return fail("Indiquez les 4 derniers chiffres de la carte Visa.");
   const pf = await getOrCreatePortfolio(sr, uid);
   // Débit conditionnel atomique : deux retraits simultanés ne peuvent pas dépasser la provision
   if (isDebit && !(await debitBalance(sr, pf.id, field, amount))) {
@@ -32,6 +36,7 @@ export async function cashMovement(sr, uid, b) {
     channel: b.channel,
     provider: String(b.provider || "").slice(0, 40),
     phone: String(b.phone || "").replace(/\D/g, "").slice(0, 15),
+    ...(isCard && /^\d{4}$/.test(last4) ? { card_last4: last4 } : {}),
     status: "EN_ATTENTE",
   });
 

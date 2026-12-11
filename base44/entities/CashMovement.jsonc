@@ -41,7 +41,8 @@
       "enum": [
         "MOBILE_MONEY",
         "VIREMENT",
-        "MYBOA"
+        "MYBOA",
+        "CARTE_VISA"
       ]
     },
     "provider": {
@@ -51,6 +52,10 @@
     "phone": {
       "type": "string",
       "description": "Num\u00e9ro Mobile Money"
+    },
+    "card_last4": {
+      "type": "string",
+      "description": "4 derniers chiffres de la carte Visa (r\u00e9f\u00e9rence seulement ; jamais le num\u00e9ro complet ni le cryptogramme)"
     },
     "status": {
       "type": "string",
