@@ -30,8 +30,8 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
-function pinError(error, status = 403) {
-  return { error, status, code: "PIN" };
+function pinError(error, status = 403, code = "PIN") {
+  return { error, status, code };
 }
 
 export function isValidPin(pin) {
@@ -66,7 +66,7 @@ const lockedError = () => pinError(`PIN bloqué après trop d'essais. Réessayez
 export async function checkPin(sr, uid, pin) {
   const Pin = sr.entities.PinCredential;
   let cred = await findCredential(sr, uid);
-  if (!cred) return pinError("Définissez d'abord votre PIN transactionnel dans Profil & Sécurité.");
+  if (!cred) return pinError("Définissez d'abord votre PIN transactionnel.", 403, "PIN_NOT_SET");
 
   if (cred.locked_until) {
     if (new Date(cred.locked_until) > new Date()) return lockedError();

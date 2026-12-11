@@ -9,7 +9,7 @@ function toError(e) {
 
 /** Erreur liée au PIN (incorrect, non défini, bloqué) : affichée dans la fenêtre de saisie du PIN. */
 export function isPinError(e) {
-  return e?.code === "PIN";
+  return e?.code === "PIN" || e?.code === "PIN_NOT_SET";
 }
 
 /** Opération financière exécutée et contrôlée côté serveur (ordre, souscription, arbitrage, espèces). */

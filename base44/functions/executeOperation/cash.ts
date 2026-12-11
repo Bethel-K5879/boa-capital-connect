@@ -11,6 +11,13 @@ export async function cashMovement(sr, uid, b) {
   if (!field) return fail("Compte espèces invalide.");
   if (!["CREDIT", "DEBIT"].includes(b.direction)) return fail("Sens du mouvement invalide.");
   if (!CHANNELS.includes(b.channel)) return fail("Canal invalide.");
+  // Virement bancaire : coordonnées bancaires (RIB ou IBAN) obligatoires, dans les deux sens
+  const isTransfer = b.channel === "VIREMENT";
+  const bankAccount = String(b.bank_account || "").replace(/\s|-/g, "").toUpperCase();
+  const bankName = String(b.bank_name || "").trim().slice(0, 80);
+  if (isTransfer && !/^[A-Z0-9]{14,34}$/.test(bankAccount)) {
+    return fail("Coordonnées bancaires invalides : renseignez un RIB ou un IBAN valide.");
+  }
   const amount = positiveInt(b.amount);
   if (!amount) return fail("Montant invalide.");
 
@@ -36,6 +43,7 @@ export async function cashMovement(sr, uid, b) {
     channel: b.channel,
     provider: String(b.provider || "").slice(0, 40),
     phone: String(b.phone || "").replace(/\D/g, "").slice(0, 15),
+    ...(isTransfer ? { bank_account: bankAccount, bank_name: bankName } : {}),
     ...(isCard && /^\d{4}$/.test(last4) ? { card_last4: last4 } : {}),
     status: "EN_ATTENTE",
   });

@@ -3,7 +3,8 @@ import { formatXOF } from '@/lib/finance';
 import { mobileMoneyProviders } from '@/lib/mobileMoney';
 import MobileMoneyDialog from './MobileMoneyDialog';
 import VisaCardDialog from './VisaCardDialog';
-import { ArrowDownToLine, ArrowUpFromLine, CreditCard, Smartphone } from 'lucide-react';
+import BankTransferDialog from './BankTransferDialog';
+import { ArrowDownToLine, ArrowUpFromLine, CreditCard, Landmark, Smartphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -22,13 +23,13 @@ export default function MobileMoneySection({ portfolio, onDone }) {
         <div className="max-w-md">
           <div className="flex items-center gap-2">
             <Smartphone className="h-4 w-4 text-brand-green-text" />
-            <p className="label-xs">Mobile Money & carte Visa</p>
+            <p className="label-xs">Mobile Money, carte Visa & virement</p>
           </div>
           <h2 className="mt-2 font-display text-[clamp(1.25rem,2vw,1.75rem)] font-medium leading-tight">
             Dépôts & retraits
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Alimentez vos comptes espèces SGI et SGO via votre opérateur ou votre carte Visa, ou retirez vos fonds disponibles.
+            Alimentez vos comptes espèces SGI et SGO via votre opérateur, votre carte Visa ou un virement bancaire, ou retirez vos fonds disponibles.
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-xs">
@@ -89,10 +90,10 @@ export default function MobileMoneySection({ portfolio, onDone }) {
             ))}
           </div>
 
-          <div className="mt-2.5">
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
               type="button"
-              onClick={() => setSelected({ value: "VISA", label: "Carte Visa", card: true })}
+              onClick={() => setSelected({ value: "VISA", label: "Carte Visa", kind: "card" })}
               className="group flex min-h-[64px] w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-all hover:border-brand-blue/40 hover:shadow-soft active:scale-[0.99]"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-lg text-white" style={{ backgroundColor: "#1A1F71" }}>
@@ -100,6 +101,19 @@ export default function MobileMoneySection({ portfolio, onDone }) {
               </span>
               <span className="min-w-0">
                 <span className="block text-xs font-medium leading-tight">Carte Visa</span>
+                <span className="block text-xs md:text-[10px] text-muted-foreground">{isDeposit ? "Dépôt" : "Retrait"}</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelected({ value: "VIREMENT", label: "Virement bancaire", kind: "bank" })}
+              className="group flex min-h-[64px] w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-all hover:border-brand-blue/40 hover:shadow-soft active:scale-[0.99]"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg text-white bg-brand-teal">
+                <Landmark className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-medium leading-tight">Virement bancaire</span>
                 <span className="block text-xs md:text-[10px] text-muted-foreground">{isDeposit ? "Dépôt" : "Retrait"}</span>
               </span>
             </button>
@@ -118,7 +132,7 @@ export default function MobileMoneySection({ portfolio, onDone }) {
         </div>
       </div>
 
-      {selected?.card && (
+      {selected?.kind === "card" && (
         <VisaCardDialog
           direction={direction}
           portfolio={portfolio}
@@ -126,7 +140,15 @@ export default function MobileMoneySection({ portfolio, onDone }) {
           onDone={onDone}
         />
       )}
-      {selected && !selected.card && (
+      {selected?.kind === "bank" && (
+        <BankTransferDialog
+          direction={direction}
+          portfolio={portfolio}
+          onClose={() => setSelected(null)}
+          onDone={onDone}
+        />
+      )}
+      {selected && !selected.kind && (
         <MobileMoneyDialog
           direction={direction}
           provider={selected}

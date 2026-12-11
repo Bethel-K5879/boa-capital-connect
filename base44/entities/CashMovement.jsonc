@@ -53,6 +53,14 @@
       "type": "string",
       "description": "Num\u00e9ro Mobile Money"
     },
+    "bank_name": {
+      "type": "string",
+      "description": "Banque du client (virement bancaire)"
+    },
+    "bank_account": {
+      "type": "string",
+      "description": "Coordonn\u00e9es bancaires du client : RIB ou IBAN (virement bancaire)"
+    },
     "card_last4": {
       "type": "string",
       "description": "4 derniers chiffres de la carte Visa (r\u00e9f\u00e9rence seulement ; jamais le num\u00e9ro complet ni le cryptogramme)"

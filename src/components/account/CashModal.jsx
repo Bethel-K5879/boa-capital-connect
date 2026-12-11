@@ -16,12 +16,17 @@ export default function CashModal({ entity, portfolio, onClose, onDone }) {
   const [direction, setDirection] = useState("CREDIT");
   const [amount, setAmount] = useState("");
   const [source, setSource] = useState("MOBILE_MONEY");
+  const [bankName, setBankName] = useState("");
+  const [bankAccount, setBankAccount] = useState("");
   const [showPin, setShowPin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const isSgi = entity === "SGI";
   const balance = isSgi ? portfolio?.sgi_cash_balance : portfolio?.sgo_cash_balance;
   const amt = parseInt(amount) || 0;
+  const isTransfer = source === "VIREMENT";
+  const bankAccountClean = bankAccount.replace(/[\s-]/g, "").toUpperCase();
+  const bankValid = !isTransfer || /^[A-Z0-9]{14,34}$/.test(bankAccountClean);
 
   async function handleConfirm(pin) {
     setSubmitting(true);
@@ -34,7 +39,7 @@ export default function CashModal({ entity, portfolio, onClose, onDone }) {
           amount: amt,
           deltas: { [entity]: direction === "DEBIT" ? -amt : 0 },
         },
-        () => runOperation("CASH", { wallet: entity, direction, amount: amt, channel: source, pin })
+        () => runOperation("CASH", { wallet: entity, direction, amount: amt, channel: source, pin, ...(isTransfer ? { bank_name: bankName, bank_account: bankAccountClean } : {}) })
       );
       setShowPin(false);
       if (direction === "CREDIT") {
@@ -81,6 +86,27 @@ export default function CashModal({ entity, portfolio, onClose, onDone }) {
               </Select>
             </div>
 
+            {isTransfer && (
+              <div className="space-y-3 rounded-xl border border-border p-3">
+                <p className="text-xs font-medium text-brand-blue">Coordonnées bancaires</p>
+                <div>
+                  <Label className="text-xs">Nom de la banque</Label>
+                  <Input value={bankName} onChange={(e) => setBankName(e.target.value.slice(0, 80))} placeholder="Ex. Bank Of Africa" className="mt-1" />
+                </div>
+                <div>
+                  <Label className="text-xs">RIB / IBAN</Label>
+                  <Input
+                    value={bankAccount}
+                    onChange={(e) => setBankAccount(e.target.value.toUpperCase().replace(/[^A-Z0-9\s-]/g, "").slice(0, 40))}
+                    autoComplete="off"
+                    placeholder="CI93 CI000 01234 012345678901 23"
+                    className="mt-1 font-mono text-sm"
+                  />
+                  {bankAccount && !bankValid && <p className="text-xs text-destructive mt-1">RIB ou IBAN invalide (14 à 34 caractères).</p>}
+                </div>
+              </div>
+            )}
+
             <div>
               <Label className="text-xs">Montant (XOF)</Label>
               <Input type="number" min="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" className="mt-1" />
@@ -97,7 +123,7 @@ export default function CashModal({ entity, portfolio, onClose, onDone }) {
 
           <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
             <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">Annuler</Button>
-            <Button onClick={() => setShowPin(true)} disabled={!amount || (direction === "DEBIT" && amt > balance) || submitting}
+            <Button onClick={() => setShowPin(true)} disabled={!amount || !bankValid || (direction === "DEBIT" && amt > balance) || submitting}
               variant={direction === "CREDIT" ? "success" : "destructive"}
               className="w-full sm:w-auto">
               {direction === "CREDIT" ? "Recharger" : "Retirer"}
