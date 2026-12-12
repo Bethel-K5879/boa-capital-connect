@@ -19,6 +19,7 @@ import { Search, ArrowUpRight, ArrowDownRight, Minus, RefreshCw, SearchX, WifiOf
 import { base44 } from '@/api/base44Client';
 import { latestQuoteTime, quoteStatus } from '@/lib/marketFreshness';
 import QuoteFreshness from '@/components/markets/QuoteFreshness';
+import MarketIndices from '@/components/markets/MarketIndices';
 import EmptyState from '@/components/layout/EmptyState';
 
 /** Les 266 obligations sont affichées par pages locales : rendu initial allégé. */
@@ -190,6 +191,8 @@ export default function Markets() {
           </div>
         }
       />
+
+      {type === "ACTION" && <MarketIndices />}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {!(type === "OBLIGATION" && bondView === "calendrier") && (
