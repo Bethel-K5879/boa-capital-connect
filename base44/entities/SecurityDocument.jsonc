@@ -1,0 +1,60 @@
+{
+  "name": "SecurityDocument",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "description": "Code BRVM de la soci\u00e9t\u00e9"
+    },
+    "title": {
+      "type": "string",
+      "description": "Intitul\u00e9 du document"
+    },
+    "doc_type": {
+      "type": "string",
+      "enum": [
+        "RAPPORT_ANNUEL",
+        "ETATS_FINANCIERS",
+        "RAPPORT_SEMESTRIEL",
+        "RAPPORT_TRIMESTRIEL",
+        "AUTRE"
+      ],
+      "description": "Nature du document"
+    },
+    "fiscal_year": {
+      "type": "integer"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de publication"
+    },
+    "url": {
+      "type": "string",
+      "description": "Lien https vers le document publi\u00e9 (ex. PDF sur brvm.org)"
+    }
+  },
+  "required": [
+    "symbol",
+    "title",
+    "url"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": null,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

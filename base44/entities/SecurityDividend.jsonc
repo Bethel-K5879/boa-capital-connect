@@ -1,0 +1,50 @@
+{
+  "name": "SecurityDividend",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "description": "Code BRVM de la soci\u00e9t\u00e9"
+    },
+    "fiscal_year": {
+      "type": "integer",
+      "description": "Exercice concern\u00e9"
+    },
+    "net_amount": {
+      "type": "number",
+      "description": "Dividende net par action en XOF"
+    },
+    "payment_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de mise en paiement"
+    },
+    "source": {
+      "type": "string",
+      "description": "Origine des donn\u00e9es import\u00e9es"
+    }
+  },
+  "required": [
+    "symbol",
+    "fiscal_year",
+    "net_amount"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": null,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

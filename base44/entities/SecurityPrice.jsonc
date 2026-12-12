@@ -1,0 +1,50 @@
+{
+  "name": "SecurityPrice",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "description": "Code BRVM de la soci\u00e9t\u00e9 (ex. SNTS)"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "S\u00e9ance (AAAA-MM-JJ)"
+    },
+    "close": {
+      "type": "number",
+      "description": "Cours de cl\u00f4ture en XOF"
+    },
+    "volume": {
+      "type": "integer",
+      "description": "Titres \u00e9chang\u00e9s"
+    },
+    "source": {
+      "type": "string",
+      "description": "Origine des donn\u00e9es import\u00e9es"
+    }
+  },
+  "required": [
+    "symbol",
+    "date",
+    "close"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": null,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

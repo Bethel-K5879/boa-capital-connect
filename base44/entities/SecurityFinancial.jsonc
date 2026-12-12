@@ -1,0 +1,63 @@
+{
+  "name": "SecurityFinancial",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "description": "Code BRVM de la soci\u00e9t\u00e9"
+    },
+    "fiscal_year": {
+      "type": "integer"
+    },
+    "revenue": {
+      "type": "number",
+      "description": "Chiffre d'affaires / PNB, en millions de XOF"
+    },
+    "net_income": {
+      "type": "number",
+      "description": "R\u00e9sultat net, en millions de XOF"
+    },
+    "equity": {
+      "type": "number",
+      "description": "Capitaux propres, en millions de XOF"
+    },
+    "total_assets": {
+      "type": "number",
+      "description": "Total du bilan, en millions de XOF"
+    },
+    "net_debt": {
+      "type": "number",
+      "description": "Dette nette, en millions de XOF"
+    },
+    "shares_outstanding": {
+      "type": "number",
+      "description": "Nombre de titres en circulation"
+    },
+    "source": {
+      "type": "string",
+      "description": "Origine des donn\u00e9es import\u00e9es"
+    }
+  },
+  "required": [
+    "symbol",
+    "fiscal_year"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": null,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

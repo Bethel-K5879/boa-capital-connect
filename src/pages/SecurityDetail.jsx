@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import EntityBadge from '@/components/brand/EntityBadge';
 import OrderDialog from '@/components/markets/OrderDialog';
+import CompanyAnalysis from '@/components/markets/CompanyAnalysis';
 import { ArrowLeft, ArrowUpRight, ArrowDownRight, Minus, TrendingUp } from 'lucide-react';
 import { quoteTime } from '@/lib/marketFreshness';
 import QuoteFreshness from '@/components/markets/QuoteFreshness';
@@ -143,6 +144,8 @@ export default function SecurityDetail() {
           </CardContent>
         </Card>
       )}
+
+      {(security.security_type || "ACTION") === "ACTION" && <CompanyAnalysis security={security} />}
 
       {showOrder && (
         <OrderDialog security={security} onClose={() => { setShowOrder(false); loadPosition(security.symbol); }} />
