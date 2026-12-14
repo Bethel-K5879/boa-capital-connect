@@ -19,6 +19,7 @@ const Funds = lazy(() => import('@/pages/Funds'));
 const FundDetail = lazy(() => import('@/pages/FundDetail'));
 const Arbitrage = lazy(() => import('@/pages/Arbitrage'));
 const History = lazy(() => import('@/pages/History'));
+const PaymentReturn = lazy(() => import('@/pages/PaymentReturn'));
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
@@ -69,6 +70,7 @@ const AuthenticatedApp = () => {
           <Route path="/my-subscriptions" element={<Navigate to="/account?tab=souscriptions" replace />} />
           <Route path="/arbitrage" element={<Arbitrage />} />
           <Route path="/history" element={<History />} />
+          <Route path="/payment/return" element={<PaymentReturn />} />
           <Route path="/transactions" element={<Navigate to="/account?tab=historique" replace />} />
           <Route path="/profile" element={<Navigate to="/account?tab=profil" replace />} />
         </Route>

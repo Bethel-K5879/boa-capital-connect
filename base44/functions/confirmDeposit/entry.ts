@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { BALANCE_FIELDS, getOrCreatePortfolio, audit, creditBalance } from '../../shared/ledger.ts';
+import { settleDeposit } from '../../shared/deposits.ts';
 import { currentUser, unauthenticated, isAdmin, forbidden } from '../../shared/guard.ts';
 
 /**
@@ -26,22 +26,10 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'Ce mouvement n\'est pas un dépôt en attente' }, { status: 400 });
     }
 
-    // Réservation atomique : un dépôt ne peut être traité qu'une seule fois, même en cas de clics simultanés
-    const claim = await sr.entities.CashMovement.updateMany(
-      { id: mv.id, status: 'EN_ATTENTE' },
-      { $set: { status: decision } }
-    );
-    if (!claim?.updated) return Response.json({ error: 'Ce dépôt a déjà été traité' }, { status: 409 });
-
-    if (decision === 'CONFIRME') {
-      const field = BALANCE_FIELDS[mv.legal_entity];
-      const pf = await getOrCreatePortfolio(sr, mv.owner_id);
-      await creditBalance(sr, pf.id, field, mv.amount);
+    // Réservation atomique + crédit : voir settleDeposit (partagé avec le webhook du prestataire)
+    if (!(await settleDeposit(sr, mv, decision, 'Décision administrateur'))) {
+      return Response.json({ error: 'Ce dépôt a déjà été traité' }, { status: 409 });
     }
-    await audit(sr, mv.owner_id, {
-      entity_type: 'CASH_MOVEMENT', entity_ref: mv.reference, legal_entity: mv.legal_entity,
-      action: decision === 'CONFIRME' ? 'CASH_IN' : 'REJECT', status_from: 'EN_ATTENTE', status_to: decision,
-    });
 
     return Response.json({ ok: true, status: decision });
   } catch (error) {

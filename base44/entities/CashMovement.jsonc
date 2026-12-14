@@ -53,6 +53,10 @@
       "type": "string",
       "description": "Num\u00e9ro Mobile Money"
     },
+    "provider_ref": {
+      "type": "string",
+      "description": "R\u00e9f\u00e9rence de la transaction chez le prestataire de paiement (d\u00e9p\u00f4t Mobile Money en ligne)"
+    },
     "bank_name": {
       "type": "string",
       "description": "Banque du client (virement bancaire)"

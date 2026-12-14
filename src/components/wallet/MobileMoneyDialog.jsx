@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
 import { formatXOF } from '@/lib/finance';
 import { runOperation, isPinError } from '@/lib/operations';
 import { runOptimistic } from '@/lib/optimistic';
@@ -8,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import PinModal from '@/components/PinModal';
-import { ArrowDownToLine, ArrowUpFromLine, CheckCircle2, Smartphone } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, CheckCircle2, ExternalLink, Smartphone } from 'lucide-react';
 
 const quickAmounts = [5000, 25000, 50000, 100000];
 
@@ -54,8 +55,18 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
         })
       );
       setShowPin(false);
-      setResult({ ref: res.ref });
+      // Dépôt : ouverture d'une session de paiement chez le prestataire, puis redirection vers son portail.
+      // Sans prestataire configuré (ou en cas d'échec), on garde la confirmation manuelle ci-dessous.
+      let redirectUrl = null;
+      if (isDeposit) {
+        try {
+          const { data } = await base44.functions.invoke("createPaymentSession", { reference: res.ref });
+          if (data?.configured && data.redirect_url) redirectUrl = data.redirect_url;
+        } catch { /* parcours manuel */ }
+      }
+      setResult({ ref: res.ref, redirectUrl });
       onDone?.();
+      if (redirectUrl) window.location.assign(redirectUrl);
     } catch (e) {
       if (isPinError(e)) throw e; // affiché dans la fenêtre PIN
       setShowPin(false);
@@ -71,7 +82,7 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-brand-blue">
-              {isDeposit ? "Dépôt initié" : "Retrait initié"}
+              {result.redirectUrl ? `Redirection vers ${provider.label}` : isDeposit ? "Dépôt initié" : "Retrait initié"}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-2">
@@ -88,7 +99,15 @@ export default function MobileMoneyDialog({ direction, provider, portfolio, onCl
               <Row label={isDeposit ? "Compte à créditer" : "Compte débité"} value={`Compte espèces ${wallet}`} />
               <Row label="Statut" value="En attente de confirmation" />
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
+            {result.redirectUrl && (
+              <div className="bg-brand-blue-soft rounded-lg p-3 text-xs text-brand-blue">
+                Vous êtes redirigé vers le portail sécurisé de {provider.label} pour confirmer le dépôt. À votre retour, le solde sera mis à jour dès la confirmation du paiement.
+                <a href={result.redirectUrl} className="mt-2 flex items-center gap-1 font-medium underline">
+                  <ExternalLink className="w-3.5 h-3.5" /> Ouvrir le portail de paiement
+                </a>
+              </div>
+            )}
+            <div className={`bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground ${result.redirectUrl ? "hidden" : ""}`}>
               <Smartphone className="w-3.5 h-3.5 inline mr-1" />
               {isDeposit
                 ? `Confirmez le dépôt par ${provider.ussd ? `${provider.ussd} sur votre téléphone` : "l'application de l'opérateur"}.`
