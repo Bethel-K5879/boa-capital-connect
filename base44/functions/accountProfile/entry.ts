@@ -43,6 +43,9 @@ export default async function(req: Request): Promise<Response> {
       await audit(sr, user.id, { entity_type: 'KYC', entity_ref: portfolio.id, legal_entity: 'TRANSVERSE', action: 'SUBMIT', status_to: 'EN_COURS' });
     } else if (action === 'set_pin') {
       if (!isValidPin(body.pin)) return Response.json({ error: 'Le PIN doit comporter 4 chiffres.' }, { status: 400 });
+      if (/^(\d)\1{3}$/.test(body.pin) || body.pin === '1234' || body.pin === '4321') {
+        return Response.json({ error: 'PIN trop simple : évitez 1234 ou quatre chiffres identiques.' }, { status: 400 });
+      }
       // Modification : l'ancien PIN est exigé
       if (await hasPin(sr, user.id)) {
         const pinErr = await checkPin(sr, user.id, body.current_pin);

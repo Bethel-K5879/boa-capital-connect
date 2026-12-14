@@ -7,6 +7,7 @@ import SidebarNav from '@/components/layout/SidebarNav';
 import PageLoader from '@/components/layout/PageLoader';
 import PullToRefresh from '@/components/layout/PullToRefresh';
 import PendingOperations from '@/components/layout/PendingOperations';
+import MandatoryPinGate from '@/components/MandatoryPinGate';
 import { Menu, X, Bell } from 'lucide-react';
 
 export default function AppLayout() {
@@ -105,6 +106,7 @@ export default function AppLayout() {
 
         <BottomNav />
       </div>
+      <MandatoryPinGate />
     </div>
   );
 }
