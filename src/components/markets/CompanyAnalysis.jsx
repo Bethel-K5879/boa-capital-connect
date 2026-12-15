@@ -2,13 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { useCompanyData } from '@/lib/companyData';
 import { technicalSeries, downsample, rsiReading, fundamentalRatios } from '@/lib/indicators';
 import { formatXOF, formatPercent } from '@/lib/finance';
-import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
-import CompanyDataImportDialog from './CompanyDataImportDialog';
 import { ResponsiveContainer, ComposedChart, LineChart, BarChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
-import { ExternalLink, FileText, Upload, DatabaseZap } from 'lucide-react';
+import { ExternalLink, FileText, DatabaseZap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const BRVM_REPORTS_URL = "https://www.brvm.org/fr/rapports-societes-cotees";
@@ -36,11 +33,7 @@ const fmtInt = (v) => (v == null ? "—" : Math.round(v).toLocaleString("fr-FR")
  * rien n'est estimé ni complété automatiquement.
  */
 export default function CompanyAnalysis({ security }) {
-  const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
-  const [reloadKey, setReloadKey] = useState(0);
-  const [showImport, setShowImport] = useState(false);
-  const { loading, error, data } = useCompanyData(security.symbol, reloadKey);
+  const { loading, error, data } = useCompanyData(security.symbol);
 
   return (
     <Card>
@@ -50,11 +43,6 @@ export default function CompanyAnalysis({ security }) {
             <h2 className="text-[0.9375rem] font-semibold">Analyse de la société</h2>
             <p className="text-xs text-muted-foreground">Cours, dividendes et publications · {security.symbol}</p>
           </div>
-          {isAdmin && (
-            <Button variant="outline" size="sm" onClick={() => setShowImport(true)}>
-              <Upload className="mr-1.5 h-3.5 w-3.5" /> Importer des données
-            </Button>
-          )}
         </div>
 
         {loading ? (
@@ -69,29 +57,24 @@ export default function CompanyAnalysis({ security }) {
               <TabsTrigger value="fondamental">Fondamental</TabsTrigger>
               <TabsTrigger value="documents">Documents</TabsTrigger>
             </TabsList>
-            <TabsContent value="technique" className="mt-4"><TechnicalPanel prices={data.prices} isAdmin={isAdmin} /></TabsContent>
-            <TabsContent value="dividendes" className="mt-4"><DividendsPanel dividends={data.dividends} price={security.last_price} isAdmin={isAdmin} /></TabsContent>
-            <TabsContent value="fondamental" className="mt-4"><FundamentalPanel financials={data.financials} dividends={data.dividends} price={security.last_price} isAdmin={isAdmin} /></TabsContent>
+            <TabsContent value="technique" className="mt-4"><TechnicalPanel prices={data.prices} /></TabsContent>
+            <TabsContent value="dividendes" className="mt-4"><DividendsPanel dividends={data.dividends} price={security.last_price} /></TabsContent>
+            <TabsContent value="fondamental" className="mt-4"><FundamentalPanel financials={data.financials} dividends={data.dividends} price={security.last_price} /></TabsContent>
             <TabsContent value="documents" className="mt-4"><DocumentsPanel documents={data.documents} /></TabsContent>
           </Tabs>
         )}
       </CardContent>
-      {showImport && (
-        <CompanyDataImportDialog symbol={security.symbol} onClose={() => setShowImport(false)} onImported={() => setReloadKey((k) => k + 1)} />
-      )}
     </Card>
   );
 }
 
-function NoData({ what, isAdmin }) {
+function NoData({ what }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-4 py-10 text-center">
       <DatabaseZap className="h-6 w-6 text-muted-foreground" />
       <p className="text-sm font-medium">{what} : données non disponibles</p>
       <p className="max-w-sm text-xs text-muted-foreground">
-        {isAdmin
-          ? "Utilisez « Importer des données » pour charger un fichier CSV pour cette société."
-          : "Ces informations seront affichées dès qu'elles auront été publiées sur la plateforme."}
+        Ces informations seront affichées dès qu'elles auront été publiées sur la plateforme.
       </p>
     </div>
   );
@@ -107,7 +90,7 @@ function Stat({ label, value, sub, valueClass }) {
   );
 }
 
-function TechnicalPanel({ prices, isAdmin }) {
+function TechnicalPanel({ prices }) {
   const [range, setRange] = useState("1A");
   const { points, summary } = useMemo(() => technicalSeries(prices), [prices]);
 
@@ -120,7 +103,7 @@ function TechnicalPanel({ prices, isAdmin }) {
     return downsample(points.filter((p) => p.date >= iso));
   }, [points, range]);
 
-  if (!summary) return <NoData what="Historique des cours" isAdmin={isAdmin} />;
+  if (!summary) return <NoData what="Historique des cours" />;
   const { last } = summary;
   const rel = (v) => (v == null ? "—" : last.close >= v ? "Cours au-dessus" : "Cours en dessous");
   const axisDate = (d) => { const [y, m] = d.split("-"); return range === "1M" || range === "6M" ? `${d.slice(8)}/${m}` : `${m}/${y.slice(2)}`; };
@@ -207,8 +190,8 @@ function TechnicalPanel({ prices, isAdmin }) {
   );
 }
 
-function DividendsPanel({ dividends, price, isAdmin }) {
-  if (!dividends.length) return <NoData what="Dividendes versés" isAdmin={isAdmin} />;
+function DividendsPanel({ dividends, price }) {
+  if (!dividends.length) return <NoData what="Dividendes versés" />;
   const rows = [...dividends].sort((a, b) => a.fiscal_year - b.fiscal_year);
   const total = rows.reduce((s, d) => s + d.net_amount, 0);
   const last = rows[rows.length - 1];
@@ -251,8 +234,8 @@ function DividendsPanel({ dividends, price, isAdmin }) {
   );
 }
 
-function FundamentalPanel({ financials, dividends, price, isAdmin }) {
-  if (!financials.length) return <NoData what="États financiers" isAdmin={isAdmin} />;
+function FundamentalPanel({ financials, dividends, price }) {
+  if (!financials.length) return <NoData what="États financiers" />;
   const rows = [...financials].sort((a, b) => b.fiscal_year - a.fiscal_year);
   const latest = rows[0];
   const divOfYear = dividends.find((d) => d.fiscal_year === latest.fiscal_year) || [...dividends].sort((a, b) => b.fiscal_year - a.fiscal_year)[0];
