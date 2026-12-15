@@ -27,7 +27,7 @@ export default function OnboardingFlow({ onFinish }) {
       {/* Léger dézoom sur téléphone pour une vue d'ensemble confortable */}
       <div className="flex min-h-0 flex-1 origin-center scale-[0.92] flex-col sm:scale-100">
       <header className="flex items-center justify-between px-5 py-4 sm:px-8">
-        <div className="dark:rounded-lg dark:bg-logo-surface dark:px-2 dark:py-1"><Logo variant="connect" size="sm" /></div>
+        <Logo variant="connect" size="sm" />
         {!isLast && (
           <Button variant="ghost" size="sm" onClick={onFinish} className="text-muted-foreground">
             Passer
