@@ -11,7 +11,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
       <main className="flex items-center justify-center px-4 py-10 safe-area-top">
         <div className="w-full max-w-md">
           <div className="lg:hidden flex justify-center mb-6">
-            <Logo variant="connect" size="md" />
+            <div className="dark:rounded-lg dark:bg-logo-surface dark:px-2 dark:py-1"><Logo variant="connect" size="md" /></div>
           </div>
           <div className="text-center mb-8">
             <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-blue-soft">

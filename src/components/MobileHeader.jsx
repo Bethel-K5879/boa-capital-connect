@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const ROOT_TITLES = {
   "/": "Tableau de bord",
@@ -69,6 +70,7 @@ export default function MobileHeader({ user }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          <ThemeToggle />
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-blue-deep text-xs font-semibold text-white">
             {initials}
           </div>
