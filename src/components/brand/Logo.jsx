@@ -26,13 +26,17 @@ const LABELS = {
 export default function Logo({ variant = "connect", size = "md", className }) {
   const heights = { sm: 26, md: 34, lg: 48 };
   const h = heights[size] || 34;
+  // Securities et Asset Management : même cadre (largeur x hauteur) pour un rendu identique,
+  // l'image est contenue dans le cadre sans déformation.
+  const uniform = variant === "securities" || variant === "asset_management";
+  const style = uniform ? { height: h, width: Math.round(h * 4.2) } : { height: h, width: 'auto' };
 
   return (
     <img
       src={LOGOS[variant] || LOGOS.connect}
       alt={LABELS[variant] || LABELS.connect}
       className={cn("object-contain select-none", className)}
-      style={{ height: h, width: 'auto' }}
+      style={style}
       draggable={false}
     />
   );
