@@ -37,9 +37,13 @@ export default function MobileHeader({ user }) {
     "U";
 
   function goBack() {
+    // Pages de détail : retour direct à la liste parente (Marchés / Fonds),
+    // jamais à l'accueil, quel que soit le chemin d'arrivée.
+    const parent = parentPath(location.pathname);
+    if (parent !== "/") { navigate(parent); return; }
     // React Router indexe l'historique de l'app : idx 0 = première page ouverte
     if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
-    else navigate(parentPath(location.pathname), { replace: true });
+    else navigate(parent, { replace: true });
   }
 
   return (
