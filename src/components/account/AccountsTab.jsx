@@ -7,6 +7,7 @@ import EmptyState from '@/components/layout/EmptyState';
 import CashCard from '@/components/account/CashCard';
 import PositionsTable from '@/components/account/PositionsTable';
 import CashModal from '@/components/account/CashModal';
+import MobileMoneySection from '@/components/wallet/MobileMoneySection';
 import { Building2, Coins } from 'lucide-react';
 
 /** Onglet « Comptes & espèces » : soldes, positions titres et OPCVM. */
@@ -36,6 +37,8 @@ export default function AccountsTab() {
           onAction={() => { setCashEntity("SGO"); setShowCashModal(true); }}
         />
       </div>
+
+      <MobileMoneySection portfolio={portfolio} onDone={refresh} />
 
       <Tabs defaultValue="sgi">
         <div className="overflow-x-auto pb-1">

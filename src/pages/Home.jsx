@@ -10,10 +10,9 @@ import QuickActions from '@/components/dashboard/QuickActions';
 import PositionsList from '@/components/dashboard/PositionsList';
 import OrdersCard from '@/components/dashboard/OrdersCard';
 import SubscriptionsCard from '@/components/dashboard/SubscriptionsCard';
-import MobileMoneySection from '@/components/wallet/MobileMoneySection';
 
 export default function Home() {
-  const { portfolio, positions, loading, refresh } = usePortfolio();
+  const { portfolio, positions, loading } = usePortfolio();
   const [recentOrders, setRecentOrders] = useState([]);
   const [recentSubs, setRecentSubs] = useState([]);
   const refreshKey = useRefreshKey();
@@ -105,8 +104,6 @@ export default function Home() {
         <OrdersCard orders={recentOrders} />
         <SubscriptionsCard subscriptions={recentSubs} />
       </div>
-
-      <MobileMoneySection portfolio={portfolio} onDone={refresh} />
     </div>
   );
 }
