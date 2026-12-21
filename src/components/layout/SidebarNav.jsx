@@ -5,7 +5,7 @@ import Logo from '@/components/brand/Logo';
 import { useAuth } from '@/lib/AuthContext';
 import { useTheme } from 'next-themes';
 import {
-  LayoutDashboard, TrendingUp, Landmark, ArrowLeftRight, Wallet, GraduationCap,
+  LayoutDashboard, TrendingUp, Landmark, Wallet, GraduationCap,
   ShieldCheck, Sun, Moon
 } from 'lucide-react';
 
@@ -16,7 +16,6 @@ export const NAV_GROUPS = [
       { to: "/", label: "Accueil", icon: LayoutDashboard },
       { to: "/markets", label: "Marchés", icon: TrendingUp },
       { to: "/funds", label: "Fonds", icon: Landmark },
-      { to: "/arbitrage", label: "Arbitrage", icon: ArrowLeftRight },
       { to: "/learn", label: "Apprendre", icon: GraduationCap },
     ],
   },
