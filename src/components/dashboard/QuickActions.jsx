@@ -6,7 +6,7 @@ import { TrendingUp, Landmark, ArrowLeftRight, ArrowDownToLine, ArrowUpFromLine 
 const ACTIONS = [
   { to: "/markets", label: "Acheter", icon: TrendingUp, primary: true },
   { to: "/funds", label: "Souscrire", icon: Landmark },
-  { to: "/arbitrage", label: "Arbitrer", icon: ArrowLeftRight },
+  { to: "/account?tab=arbitrage", label: "Arbitrer", icon: ArrowLeftRight },
   { to: "/account?tab=depots", label: "Déposer", icon: ArrowDownToLine },
   { to: "/account?tab=depots", label: "Retirer", icon: ArrowUpFromLine },
 ];

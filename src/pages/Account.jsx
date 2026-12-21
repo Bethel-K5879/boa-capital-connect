@@ -6,6 +6,7 @@ import AccountsTab from '@/components/account/AccountsTab';
 import DepositsTab from '@/components/account/DepositsTab';
 import SubscriptionsTab from '@/components/account/SubscriptionsTab';
 import HistoryTab from '@/components/account/HistoryTab';
+import Arbitrage from '@/pages/Arbitrage';
 import ProfileTab from '@/components/account/ProfileTab';
 import AccountSectionNav, { ACCOUNT_TABS } from '@/components/account/AccountSectionNav';
 
@@ -42,6 +43,7 @@ export default function Account() {
         <TabsContent value="comptes"><AccountsTab /></TabsContent>
         <TabsContent value="depots"><DepositsTab /></TabsContent>
         <TabsContent value="souscriptions"><SubscriptionsTab /></TabsContent>
+        <TabsContent value="arbitrage"><Arbitrage /></TabsContent>
         <TabsContent value="historique"><HistoryTab /></TabsContent>
         <TabsContent value="profil"><ProfileTab /></TabsContent>
       </Tabs>

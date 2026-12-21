@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, TrendingUp, Landmark, Wallet, ArrowLeftRight } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, Landmark, Wallet, GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isNavActive } from '@/components/layout/SidebarNav';
 
@@ -9,7 +9,7 @@ const TABS = [
   { to: "/markets", label: "Marchés", icon: TrendingUp },
   { to: "/funds", label: "Fonds", icon: Landmark },
   { to: "/account", label: "Compte", icon: Wallet },
-  { to: "/arbitrage", label: "Arbitrage", icon: ArrowLeftRight },
+  { to: "/learn", label: "Apprendre", icon: GraduationCap },
 ];
 
 // Dernier écran visité par onglet (conservé pendant la session de la WebView)

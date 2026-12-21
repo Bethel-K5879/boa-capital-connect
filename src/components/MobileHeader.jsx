@@ -10,6 +10,7 @@ const ROOT_TITLES = {
   "/funds": "Fonds",
   "/account": "Mon compte",
   "/arbitrage": "Arbitrage",
+  "/learn": "Apprendre",
   "/history": "Piste d'audit",
 };
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Wallet, ArrowDownUp, PieChart, History, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Wallet, ArrowDownUp, PieChart, History, ShieldCheck, ArrowLeftRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /** Sections de l'espace « Mon compte » : libellé court + repère pour la navigation mobile. */
@@ -7,6 +7,7 @@ export const ACCOUNT_TABS = [
   { value: 'comptes', label: 'Comptes & espèces', hint: 'Soldes et positions', icon: Wallet },
   { value: 'depots', label: 'Dépôts & retraits', hint: 'Alimenter ou retirer des espèces', icon: ArrowDownUp },
   { value: 'souscriptions', label: 'Souscriptions', hint: 'Vos parts d’OPCVM', icon: PieChart },
+  { value: 'arbitrage', label: 'Arbitrage', hint: 'Passer des OPCVM aux titres, et inversement', icon: ArrowLeftRight },
   { value: 'historique', label: 'Historique', hint: 'Toutes vos opérations', icon: History },
   { value: 'profil', label: 'Profil & sécurité', hint: 'KYC, PIN et double authentification', icon: ShieldCheck },
 ];
